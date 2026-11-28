@@ -3,11 +3,60 @@
 
 local T = require("lib")
 
+-- `{diagnostics}` / `{diagnostics_all}` are sent to the agent; keep these
+-- diagnostic sources out of them. Matched case-sensitively as substrings of
+-- the namespace name or the diagnostic's `source`. Everything else (LSP,
+-- linting) is included as before.
+local DIAGNOSTICS_TO_EXCLUDE = { "harper" }
+
 return {
 	"folke/sidekick.nvim",
 	opts = function()
+		local Diag = require("sidekick.cli.context.diagnostics")
+
+		-- Returns a function listing the namespaces of `diagnostics` that do
+		-- not come from any of `excluded`, matched against namespace names and
+		-- each diagnostic's `source`.
+		local function without(excluded)
+			return function(diagnostics)
+				local names_by_id = {}
+				for name, id in pairs(vim.api.nvim_get_namespaces()) do
+					names_by_id[id] = name
+				end
+
+				local namespaces = {}
+				for _, diagnostic in ipairs(diagnostics) do
+					local name = names_by_id[diagnostic.namespace] or ""
+					local source = diagnostic.source or ""
+					local skip = false
+					for _, pattern in ipairs(excluded) do
+						if name:find(pattern, 1, true) or source:find(pattern, 1, true) then
+							skip = true
+							break
+						end
+					end
+					if not skip then
+						namespaces[diagnostic.namespace] = true
+					end
+				end
+				return vim.tbl_keys(namespaces)
+			end
+		end
+
+		-- Diag.get only filters by namespace, so collect the namespaces that
+		-- actually have diagnostics.
+		local without_excluded = without(DIAGNOSTICS_TO_EXCLUDE)
+
 		return {
 			cli = {
+				context = {
+					diagnostics = function(ctx)
+						return Diag.get(ctx, { namespace = without_excluded(vim.diagnostic.get(ctx.buf)) })
+					end,
+					diagnostics_all = function(ctx)
+						return Diag.get(ctx, { all = true, namespace = without_excluded(vim.diagnostic.get()) })
+					end,
+				},
 				win = {
 					layout = "float",
 					float = T.ui.side_panel_win_config(),
