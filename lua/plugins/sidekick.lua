@@ -9,6 +9,9 @@ local T = require("lib")
 -- linting) is included as before.
 local DIAGNOSTICS_TO_EXCLUDE = { "harper" }
 
+-- `{terminal}` sends only the tail; logs and failures are at the bottom.
+local TERMINAL_LINES = 200
+
 return {
 	"folke/sidekick.nvim",
 	opts = function()
@@ -47,6 +50,61 @@ return {
 		-- actually have diagnostics.
 		local without_excluded = without(DIAGNOSTICS_TO_EXCLUDE)
 
+		-- Most recently used terminal buffer, skipping Sidekick's own, so
+		-- `{terminal}` never feeds the agent its own conversation.
+		local function last_terminal()
+			local best, best_used = nil, -1
+			for _, info in ipairs(vim.fn.getbufinfo()) do
+				-- lastused has 1s resolution; prefer a visible buffer on a tie.
+				local newer = info.lastused > best_used
+					or (info.lastused == best_used and vim.fn.win_findbuf(info.bufnr)[1] ~= nil)
+				if
+					info.loaded == 1
+					and vim.bo[info.bufnr].buftype == "terminal"
+					and vim.bo[info.bufnr].filetype ~= "sidekick_terminal"
+					and newer
+				then
+					best, best_used = info.bufnr, info.lastused
+				end
+			end
+			return best
+		end
+
+		-- Termite keeps terminals in its own stack and never names their
+		-- buffers, so use the terminal's cwd as a readable label.
+		local function termite_cwd(buf)
+			local ok, state = pcall(require, "termite.state")
+			if not ok then
+				return nil
+			end
+			for _, term in ipairs(state.terminals) do
+				if term.buf == buf then
+					return term.cwd
+				end
+			end
+		end
+
+		local function terminal_title(buf)
+			local title = vim.b[buf].term_title
+			if title and title ~= "" then
+				return title
+			end
+
+			local cwd = termite_cwd(buf)
+			if cwd then
+				local home = vim.fn.expand("~")
+				return vim.startswith(cwd, home) and ("~" .. cwd:sub(#home + 1)) or cwd
+			end
+
+			local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
+			return name ~= "" and name or nil
+		end
+
+		-- Terminal buffers contain color and cursor-movement escapes.
+		local function strip_ansi(line)
+			return (line:gsub("\27%[[%d;?]*%a", ""):gsub("\27%][^\7]*\7", ""))
+		end
+
 		return {
 			cli = {
 				context = {
@@ -55,6 +113,33 @@ return {
 					end,
 					diagnostics_all = function(ctx)
 						return Diag.get(ctx, { all = true, namespace = without_excluded(vim.diagnostic.get()) })
+					end,
+					terminal = function()
+						local buf = last_terminal()
+						if not buf then
+							return false
+						end
+
+						local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+						while #lines > 0 and lines[#lines]:match("^%s*$") do
+							table.remove(lines)
+						end
+						if #lines == 0 then
+							return false
+						end
+
+						local first = math.max(1, #lines - TERMINAL_LINES + 1)
+						local out = {}
+						for i = first, #lines do
+							out[#out + 1] = strip_ansi(lines[i])
+						end
+
+						local title = terminal_title(buf) or "terminal"
+						return ("Terminal `%s` (last %d lines):\n```\n%s\n```"):format(
+							title,
+							#out,
+							table.concat(out, "\n")
+						)
 					end,
 				},
 				win = {
@@ -100,6 +185,14 @@ return {
 			send_diagnostics = function()
 				cli.send({ name = tool, msg = "{diagnostics}" })
 			end,
+			send_terminal = function()
+				-- Sidekick's own terminal has no context worth sending, and this
+				-- runs from a t-mode keymap, so it can fire there too.
+				if vim.bo.filetype == "sidekick_terminal" then
+					return
+				end
+				cli.send({ name = tool, msg = "{terminal}" })
+			end,
 			show = function()
 				cli.show({ name = tool })
 			end,
@@ -118,8 +211,10 @@ return {
 		return {
 			{ "<leader>h<c-bslash>", ai_review_branch, desc = "Git: AI review branch vs merge-base" },
 			{ "<leader>d<c-bslash>", a.send_diagnostics, desc = "Send diagnostics to AI agent" },
+			{ "<leader>t<c-bslash>", a.send_terminal, desc = "Send terminal output to AI agent" },
 			{ "<c-bslash>", a.send("{this}"), mode = { "x" }, desc = "Sidekick: Send Visual Selection" },
-			{ "<c-bslash>", a.show, mode = { "n", "t", "i" }, desc = "Sidekick: Focus" },
+			{ "<c-bslash>", a.show, mode = { "n", "i" }, desc = "Sidekick: Focus" },
+			{ "<c-bslash>", a.send_terminal, mode = { "t" }, desc = "Sidekick: Send terminal output" },
 		}
 	end,
 }
