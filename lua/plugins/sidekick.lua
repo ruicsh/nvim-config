@@ -65,8 +65,8 @@ return {
 						files = { "<c-f>", "files", mode = "nt", desc = "open file picker" },
 						hide_n = false,
 						hide_ctrl_q = false,
-						hide_ctrl_dot = false,
-						hide_ctrl_z = { "<c-bslash>", "blur", mode = "nt", desc = "Focus Editor" },
+						hide_ctrl_dot = { "<c-bslash>", "hide", mode = "nt", desc = "hide the terminal window" },
+						hide_ctrl_z = { "<c-w><bslash>", "blur", mode = "nt", desc = "Focus Editor" },
 						prompt = false,
 						stopinsert = false,
 						nav_left = false,
@@ -103,17 +103,10 @@ return {
 			show = function()
 				cli.show({ name = tool })
 			end,
-			toggle = function()
-				cli.toggle({ name = tool, focus = true })
-			end,
 		}
 
 		local function ai_review_branch()
 			T.git.pick_review_base(function(base, merge_base)
-				-- `/review` expands to the review command from the dotfiles, so the
-				-- skill instructions (and the review model) live there, not here.
-				-- The agent has repo access, so pass the merge-base ref, not the
-				-- patch itself.
 				local msg = ("/review changes since the branch diverged from %s: `git diff %s`, including uncommitted work"):format(
 					base,
 					merge_base
@@ -127,8 +120,6 @@ return {
 			{ "<leader>d<c-bslash>", a.send_diagnostics, desc = "Send diagnostics to AI agent" },
 			{ "<c-bslash>", a.send("{this}"), mode = { "x" }, desc = "Sidekick: Send Visual Selection" },
 			{ "<c-bslash>", a.show, mode = { "n", "t", "i" }, desc = "Sidekick: Focus" },
-			{ "<c-w><c-bslash>", a.toggle, mode = { "n", "t", "i" }, desc = "Sidekick: Toggle" },
-			{ "<c-w><bslash>", a.toggle, mode = { "n", "t", "i" }, desc = "Sidekick: Toggle" },
 		}
 	end,
 }
