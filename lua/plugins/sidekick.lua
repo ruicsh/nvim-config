@@ -12,6 +12,24 @@ local DIAGNOSTICS_TO_EXCLUDE = { "harper" }
 -- `{terminal}` sends only the tail; logs and failures are at the bottom.
 local TERMINAL_LINES = 200
 
+-- A running tool is reported once per backend that finds it (a tmux pane, and
+-- for opencode also its `serve` process over HTTP) plus once as the bare tool
+-- entry. The duplicates stop the `auto` selection from ever firing, so keep
+-- the first row sidekick sorted for each tool.
+---@param states sidekick.cli.State[]
+---@return sidekick.cli.State[]
+local function once_per_tool(states)
+	local seen, ret = {}, {}
+	for _, state in ipairs(states) do
+		local name = state.tool.name
+		if not seen[name] then
+			seen[name] = true
+			ret[#ret + 1] = state
+		end
+	end
+	return ret
+end
+
 return {
 	"folke/sidekick.nvim",
 	opts = function()
@@ -171,6 +189,15 @@ return {
 				enabled = false,
 			},
 		}
+	end,
+	config = function(_, opts)
+		require("sidekick").setup(opts)
+
+		local State = require("sidekick.cli.state")
+		local get = State.get
+		State.get = function(filter)
+			return once_per_tool(get(filter))
+		end
 	end,
 	keys = function()
 		local cli = require("sidekick.cli")
