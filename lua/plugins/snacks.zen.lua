@@ -5,10 +5,14 @@ local T = require("lib")
 
 return {
 	"folke/snacks.nvim",
-	keys = {
-		{ "<leader>z", function() require("snacks").zen.zen() end, desc = "ZenMode: Toggle" },
-		{ "<c-w>z", function() require("snacks").zen.zoom() end, desc = "ZenMode: Zoom" },
-	},
+	keys = function()
+		local zen = require("snacks").zen
+
+		return {
+			{ "<leader>z", zen.zen, desc = "ZenMode: Toggle" },
+			{ "<c-w>z", zen.zoom, desc = "ZenMode: Zoom" },
+		}
+	end,
 	opts = {
 		zen = {
 			toggles = {

@@ -3,10 +3,14 @@
 
 return {
 	"folke/snacks.nvim",
-	keys = {
-		{ "<leader>e", function() require("snacks").scratch.open() end, desc = "Scratchpad: Toggle" },
-		{ "<leader>E", function() require("snacks").scratch.select() end, desc = "Scratchpad: Select" },
-	},
+	keys = function()
+		local scratch = require("snacks").scratch
+
+		return {
+			{ "<leader>e", scratch.open, desc = "Scratchpad: Toggle" },
+			{ "<leader>E", scratch.select, desc = "Scratchpad: Select" },
+		}
+	end,
 	opts = {
 		scratch = {
 			ft = "markdown",
