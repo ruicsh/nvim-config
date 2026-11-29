@@ -1,5 +1,3 @@
-local fn = require("lib/fn")
-
 local M = {}
 
 local is_loaded = false
