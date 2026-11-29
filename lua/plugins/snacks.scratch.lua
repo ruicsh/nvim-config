@@ -3,13 +3,14 @@
 
 return {
 	"folke/snacks.nvim",
-	keys = function()
+	keys = function(_, keys)
 		local scratch = require("snacks").scratch
 
-		return {
+		vim.list_extend(keys, {
 			{ "<leader>e", scratch.open, desc = "Scratchpad: Toggle" },
 			{ "<leader>E", scratch.select, desc = "Scratchpad: Select" },
-		}
+		})
+		return keys
 	end,
 	opts = {
 		scratch = {
