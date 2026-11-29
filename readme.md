@@ -42,7 +42,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ## Plugins
 
-<sub>61 plugins</sub>
+<sub>60 plugins</sub>
 
 ### Code
 
