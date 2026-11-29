@@ -38,6 +38,34 @@ return {
 		}
 	end,
 	init = function()
+		-- codediff forces 'wrap' off in its panes on every window event and
+		-- render, so re-apply soft-wrap after those handlers have run: schedule,
+		-- then act once codediff has flagged the window.
+		local function sync_wrap(win)
+			vim.schedule(function()
+				if not vim.api.nvim_win_is_valid(win) then
+					return
+				end
+
+				local saved = vim.w[win].codediff_wrap_saved
+				if vim.w[win].codediff_restore == 1 then
+					if saved == nil then
+						vim.w[win].codediff_wrap_saved = vim.wo[win].wrap
+					end
+					vim.wo[win].wrap = true
+				elseif saved ~= nil then
+					vim.wo[win].wrap = saved
+					vim.w[win].codediff_wrap_saved = nil
+				end
+			end)
+		end
+
+		vim.api.nvim_create_autocmd({ "BufWinEnter", "BufEnter", "WinEnter", "FileType" }, {
+			callback = function()
+				sync_wrap(vim.api.nvim_get_current_win())
+			end,
+		})
+
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "CodeDiffOpen",
 			-- Forward <c-b>/<c-f> pressed in the explorer panel to the diff
@@ -46,7 +74,13 @@ return {
 				local tabpage = ev.data.tabpage
 				local lifecycle = require("codediff.ui.lifecycle")
 
-				local _, mod_win = lifecycle.get_windows(tabpage)
+				local original_win, mod_win = lifecycle.get_windows(tabpage)
+				for _, win in ipairs({ original_win, mod_win }) do
+					if win then
+						sync_wrap(win)
+					end
+				end
+
 				local panel_view = lifecycle.get_panel_view(tabpage)
 				if not panel_view or not mod_win then
 					return
