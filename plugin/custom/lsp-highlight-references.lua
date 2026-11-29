@@ -43,4 +43,3 @@ vim.api.nvim_create_autocmd("LspDetach", {
 	end,
 	desc = "Clean up buffer-local reference highlight autocmds",
 })
-

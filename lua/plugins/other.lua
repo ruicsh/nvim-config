@@ -43,9 +43,13 @@ return {
 			{ -- typescript (test/spec)
 				pattern = function(file)
 					local base = file:match("(.*)%.test%.ts$")
-					if base then return { base } end
+					if base then
+						return { base }
+					end
 					base = file:match("(.*)%.spec%.ts$")
-					if base then return { base } end
+					if base then
+						return { base }
+					end
 					return nil
 				end,
 				target = {
@@ -69,9 +73,13 @@ return {
 			{ -- react (test/spec)
 				pattern = function(file)
 					local base = file:match("(.*)%.test%.tsx$")
-					if base then return { base } end
+					if base then
+						return { base }
+					end
 					base = file:match("(.*)%.spec%.tsx$")
-					if base then return { base } end
+					if base then
+						return { base }
+					end
 					return nil
 				end,
 				target = {
