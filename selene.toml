@@ -1,0 +1,12 @@
+std = "neovim"
+
+# Patterns that are intentional in this config, not defects:
+# - global_usage: _G.* is required by `statusline`/`winbar`/`foldtext` options.
+# - mixed_table: lazy.nvim plugin specs mix positional and keyed entries.
+# - bad_string_escape: `\x..` hex escapes are valid in LuaJIT/Neovim.
+# - shadowing: picker callbacks shadow the outer `picker` helper by design.
+[rules]
+global_usage = "allow"
+mixed_table = "allow"
+bad_string_escape = "allow"
+shadowing = "allow"
