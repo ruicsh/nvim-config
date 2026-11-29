@@ -84,7 +84,6 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 ### Windows
 
 - [auto-session](https://github.com/rmagatti/auto-session) - Session management
-- [hbac](https://github.com/axkirillov/hbac.nvim) - Buffer auto-closer
 - [mini.clue](https://github.com/nvim-mini/mini.clue) - Keybindings helper
 - [mini.notify](https://github.com/nvim-mini/mini.notify) - Notifications
 - [scope](https://github.com/tiagovla/scope.nvim) - Tab scoping
