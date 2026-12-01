@@ -159,4 +159,51 @@ M.is_rebasing = function()
 	return false
 end
 
+-- Fenced markdown block for a patch, so agents render it as a diff.
+M.patch_block = function(patch)
+	return "```diff\n" .. patch:gsub("%s+$", "") .. "\n```"
+end
+
+-- Unified diff of the hunk containing `line` (1-based), worktree vs index
+-- (matching gitsigns' `get_hunks`), file header included so the patch is
+-- self-describing.
+M.hunk_patch = function(line)
+	local file = vim.api.nvim_buf_get_name(0)
+	local root = file ~= "" and vim.fs.root(file, ".git")
+	if not root then
+		return
+	end
+
+	local cmd = { "git", "-C", root, "diff", "--no-color", "--", vim.fs.relpath(root, file) }
+	local result = vim.system(cmd, { text = true }):wait(5000)
+	if not result or result.code ~= 0 or not result.stdout then
+		return
+	end
+
+	local header, hunks = {}, {}
+	for _, l in ipairs(vim.split(result.stdout, "\n", { plain = true })) do
+		if l:sub(1, 2) == "@@" then
+			local start, count = l:match("^@@%s+%-%d+,?%d*%s+%+(%d+),?(%d*)")
+			if start then
+				hunks[#hunks + 1] = {
+					start = tonumber(start),
+					count = tonumber(count) or 1,
+					header = l,
+					body = {},
+				}
+			end
+		elseif hunks[#hunks] then
+			table.insert(hunks[#hunks].body, l)
+		elseif l ~= "" then
+			table.insert(header, l)
+		end
+	end
+
+	for _, hunk in ipairs(hunks) do
+		if line >= hunk.start and line < hunk.start + math.max(hunk.count, 1) then
+			return table.concat(header, "\n") .. "\n" .. hunk.header .. "\n" .. table.concat(hunk.body, "\n")
+		end
+	end
+end
+
 return M

@@ -1,6 +1,8 @@
 -- Git buffer integration
 -- https://github.com/lewis6991/gitsigns.nvim
 
+local T = require("lib")
+
 local icons = {
 	Add = "┃",
 	Change = "┋",
@@ -26,6 +28,23 @@ local PANE_MARKER = "codediff_restore"
 local function in_diff_pane(bufnr)
 	for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
 		if vim.w[win][PANE_MARKER] then
+			return true
+		end
+	end
+	return false
+end
+
+-- Visual selection as a sorted line range.
+local function selected_range()
+	local first, last = vim.fn.line("v"), vim.fn.line(".")
+	return math.min(first, last), math.max(first, last)
+end
+
+-- Whether the selection covers exactly one gitsigns hunk.
+local function is_hunk_selection(first, last)
+	for _, hunk in ipairs(require("gitsigns").get_hunks(0) or {}) do
+		local start = hunk.added.start
+		if first == start and last == start + math.max(hunk.added.count - 1, 0) then
 			return true
 		end
 	end
@@ -86,6 +105,28 @@ return {
 
 			k("n", "]c", nav_hunk("next"), "Git: next hunk")
 			k("n", "[c", nav_hunk("prev"), "Git: prev hunk")
+
+			-- Hunk text object: `dih`, `cih`, `yih`, `vih`
+			k({ "o", "x" }, "ih", gs.select_hunk, "Git: hunk textobject")
+
+			-- On a hunk selection, send the diff lines; on any other selection,
+			-- fall back to sidekick's usual visual send.
+			k("x", "<c-bslash>", function()
+				local first, last = selected_range()
+				local patch = is_hunk_selection(first, last) and T.git.hunk_patch(first)
+				if not patch then
+					T.ai.send("{this}")
+					return
+				end
+
+				local ok_cli, cli = pcall(require, "sidekick.cli")
+				local ok_text, Text = pcall(require, "sidekick.text")
+				if not (ok_cli and ok_text) then
+					vim.notify("sidekick.nvim is not available", vim.log.levels.WARN)
+					return
+				end
+				cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = Text.to_text(T.git.patch_block(patch)) })
+			end, "AI: Send hunk or selection")
 
 			-- Stage (also unstages when the cursor is on a staged hunk)
 			k("n", "<leader>hs", gs.stage_hunk, "Git: stage hunk")

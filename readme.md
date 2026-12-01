@@ -373,7 +373,7 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 
 ### AI agent
 
-- `<c-bslash>` show/focus (visual mode: send selection)
+- `<c-bslash>` show/focus (visual mode: send selection, or the whole diff hunk when it is one)
 - `<c-w><c-bslash>` toggle
 - `<c-bslash>` send the picker selection to the agent (any picker)
 - `<c-b>` buffer picker (agent terminal)
@@ -455,6 +455,7 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>hs` stage hunk
 - `<leader>hx` open file in browser
 - `<leader>hX` open commit in browser
+- `ih` hunk textobject (`dih`, `cih`, `vih`, `yih`)
 
 ### Git merge conflicts
 
