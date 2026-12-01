@@ -42,7 +42,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ## Plugins
 
-<sub>60 plugins</sub>
+<sub>59 plugins</sub>
 
 ### Code
 
@@ -95,7 +95,6 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 ### Git
 
 - [codediff](https://github.com/esmuellert/codediff.nvim) - diff
-- [fugitive](https://github.com/tpope/vim-fugitive) - status, commit, push
 - [snacks.gitbrowse](https://github.com/folke/snacks.nvim/blob/main/docs/gitbrowse.md) - Open remote
 - [gitsigns](https://github.com/lewis6991/gitsigns.nvim) - hunks, blame
 - [mini.diff](https://github.com/nvim-mini/mini.diff) - inline diff overlay
@@ -442,10 +441,9 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>h<c-bslash>` AI review branch vs chosen base (defaults to default branch)
 - `<leader>hB` branches
 - `<leader>hD` diff explorer
-- `<leader>hH` status (picker)
 - `<leader>hM` review branch vs chosen base (defaults to default branch)
 - `<leader>hd` inline diff overlay (in place, vs index)
-- `<leader>hh` status
+- `<leader>hh` status (picker)
 - `<leader>hl` search log (normal) / show range history (visual)
 - `<leader>h%` log for file
 - `<leader>h$` blame line

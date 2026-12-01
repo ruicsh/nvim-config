@@ -4,7 +4,6 @@ local augroup = vim.api.nvim_create_augroup("ruicsh/autocmds/auto-delete-buffer-
 
 local IGNORE_FILETYPES = {
 	"git",
-	"fugitive",
 	"help",
 	"lazy",
 	"mason",

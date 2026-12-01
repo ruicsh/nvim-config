@@ -7,7 +7,7 @@ return {
 	"rmagatti/auto-session",
 	event = "VimEnter",
 	opts = {
-		close_filetypes_on_save = { "checkhealth", "fugitive", "git", "gitcommit", "terminal" },
+		close_filetypes_on_save = { "checkhealth", "git", "gitcommit", "terminal" },
 		git_auto_restore_on_branch_change = true,
 		git_use_branch_name = true,
 		purge_after_minutes = 14400,
