@@ -130,6 +130,55 @@ local git_browse = function(picker, item)
 	end
 end
 
+-- Snacks' `git_restore` runs `git restore <file>`, which fails on untracked
+-- files with "pathspec ... did not match any file(s) known to git". Delete
+-- those instead; tracked changes keep the upstream behavior.
+local git_restore = function(picker, item)
+	local items = picker:selected({ fallback = true })
+	if #items == 0 then
+		return
+	end
+
+	for _, it in ipairs(items) do
+		if it.diff then
+			-- git_diff / git_log items: let the upstream action handle them
+			return require("snacks.picker.actions").git_restore(picker, item)
+		end
+	end
+
+	local files = vim.tbl_map(function(it)
+		return Snacks.picker.util.path(it) or it.file
+	end, items)
+	local msg = #items == 1 and ("Discard changes to `%s`?"):format(files[1])
+		or ("Discard changes to %d files?"):format(#items)
+
+	Snacks.picker.util.confirm(msg, function()
+		local pending = #items
+		local function finish()
+			pending = pending - 1
+			if pending > 0 then
+				return
+			end
+			vim.schedule(function()
+				picker:refresh()
+				vim.cmd.startinsert()
+				vim.cmd.checktime()
+			end)
+		end
+
+		for i, it in ipairs(items) do
+			if it.status == "??" then
+				vim.fn.delete(files[i], "rf")
+				finish()
+			elseif it.status then
+				Snacks.picker.util.cmd({ "git", "restore", "--", it.file }, finish, { cwd = it.cwd })
+			else
+				finish()
+			end
+		end
+	end)
+end
+
 local function layout_with_preview(preview, list)
 	if preview then
 		return {
@@ -284,6 +333,7 @@ return {
 		picker = {
 			actions = {
 				git_browse = git_browse,
+				git_restore = git_restore,
 				sidekick_send = function(picker)
 					local ok_cli, cli = pcall(require, "sidekick.cli")
 					local ok_text, Text = pcall(require, "sidekick.text")
