@@ -375,6 +375,7 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 
 - `<c-bslash>` show/focus (visual mode: send selection)
 - `<c-w><c-bslash>` toggle
+- `<c-bslash>` send the picker selection to the agent (any picker)
 - `<c-b>` buffer picker (agent terminal)
 - `<c-f>` file picker (agent terminal)
 

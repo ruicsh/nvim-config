@@ -25,6 +25,67 @@ end
 
 local lsp_calls = { auto_confirm = false }
 
+-- File location for an item (`@path:line`), or nil when it is not a file.
+---@param item table
+---@return string?
+local function loc_text(item)
+	if item.commit then
+		return nil
+	end
+
+	local ok_path, path = pcall(function()
+		return require("snacks.picker.util").path(item)
+	end)
+	if not ok_path or not path then
+		return nil
+	end
+
+	local ok_loc, Loc = pcall(require, "sidekick.cli.context.location")
+	if not ok_loc then
+		return path
+	end
+
+	local pos, end_pos = item.pos, item.end_pos
+	local row, col = pos and pos[1], pos and (pos[2] or 0)
+	-- Snacks columns are 0-based; a jump without a column has none to send,
+	-- so fall back to a line-only location.
+	local range = pos and end_pos and { from = { row, col }, to = { end_pos[1], end_pos[2] or 0 } } or nil
+	local loc = Loc.get({
+		buf = item.buf,
+		cwd = item.cwd,
+		name = path,
+		row = row,
+		col = col,
+		range = range,
+	}, { kind = col and col > 0 and "position" or "line" })[1]
+
+	if not loc then
+		return path
+	end
+
+	local Text = require("sidekick.text")
+	return Text.to_string(Text.to_text(loc))
+end
+
+-- Text for items that are not file locations (commits, branches, ...).
+---@param item table
+---@return string?
+local function item_text(item)
+	if item.commit then
+		return "commit " .. item.commit
+	end
+
+	if item.branch then
+		return "branch " .. item.branch
+	end
+	if item.stash then
+		return "stash " .. item.stash
+	end
+	if item.text and item.text ~= "" then
+		return item.text
+	end
+end
+
 -- `<a-x>` instead of the more obvious `<c-o>`, which is the tmux prefix
 local git_log_browse_keys = {
 	input = {
@@ -209,6 +270,33 @@ return {
 		picker = {
 			actions = {
 				git_browse = git_browse,
+				sidekick_send = function(picker)
+					local ok_cli, cli = pcall(require, "sidekick.cli")
+					local ok_text, Text = pcall(require, "sidekick.text")
+					if not (ok_cli and ok_text) then
+						vim.notify("sidekick.nvim is not available", vim.log.levels.WARN)
+						return
+					end
+
+					local lines = {}
+					for _, item in ipairs(picker:selected({ fallback = true })) do
+						local line = loc_text(item) or item_text(item)
+						if line then
+							lines[#lines + 1] = line
+						end
+					end
+
+					picker:close()
+					if #lines == 0 then
+						vim.notify("Nothing to send", vim.log.levels.WARN)
+						return
+					end
+
+					local text = Text.to_text(table.concat(lines, "\n\n"))
+					vim.schedule(function()
+						cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = text })
+					end)
+				end,
 				qflist = function(picker)
 					local snacks = require("snacks")
 					snacks.picker.actions.qflist(picker)
@@ -451,9 +539,15 @@ return {
 			win = {
 				input = {
 					keys = {
+						["<c-bslash>"] = { "sidekick_send", mode = { "n", "i" } },
 						["<esc>"] = { "close", mode = { "n", "i" } },
 						["<c-c>"] = { "qflist", mode = { "n", "i" } },
 						["<c-d>"] = { "close", mode = { "n", "i" } },
+					},
+				},
+				list = {
+					keys = {
+						["<c-bslash>"] = { "sidekick_send", mode = { "n", "x" } },
 					},
 				},
 				preview = {
