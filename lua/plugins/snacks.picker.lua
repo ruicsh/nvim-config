@@ -344,7 +344,10 @@ return {
 
 					local lines = {}
 					for _, item in ipairs(picker:selected({ fallback = true })) do
-						local line = loc_text(item) or item_text(item)
+						-- Items with a raw patch in `item.diff` (file_refs previews,
+						-- Snacks' diff pickers) are self-describing, so send the
+						-- fenced diff instead of a location
+						local line = item.diff and T.git.patch_block(item.diff) or loc_text(item) or item_text(item)
 						if line then
 							lines[#lines + 1] = line
 						end
