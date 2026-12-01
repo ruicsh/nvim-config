@@ -120,11 +120,11 @@ return {
 		local a = {
 			send = function(msg)
 				return function()
-					cli.send({ name = tool, msg = msg })
+					T.ai.send(msg)
 				end
 			end,
 			send_diagnostics = function()
-				cli.send({ name = tool, msg = "{diagnostics}" })
+				T.ai.send("{diagnostics}")
 			end,
 			show = function()
 				cli.show({ name = tool })
