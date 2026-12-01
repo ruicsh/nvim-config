@@ -3,7 +3,7 @@
 
 local T = require("lib")
 
-local picker = function(name)
+local snacks_picker = function(name)
 	return function()
 		require("snacks").picker[name]()
 	end
@@ -253,31 +253,31 @@ return {
 	"folke/snacks.nvim",
 	keys = {
 		{ "<leader><space>", T.fff.smart, desc = "Files & Buffers" },
-		{ "<leader>,", picker("buffers"), desc = "Buffers" },
+		{ "<leader>,", snacks_picker("buffers"), desc = "Buffers" },
 
 		{ "<leader>/", T.fff.live_grep, desc = "Search: Workspace" },
 		{ "<leader>?", grep_directory, desc = "Search: Directory" },
 		{ "<leader>g/", T.fff.grep_word, desc = "Search: Current word" },
 
-		{ "<leader>'", picker("marks"), desc = "Marks" },
-		{ "<leader>.", picker("resume"), desc = "Last picker" },
-		{ "<leader>;", picker("jumps"), desc = "Jumps" },
-		{ "<leader>u", picker("undo"), desc = "Command history" },
-		{ '<leader>"', picker("registers"), desc = "Registers" },
+		{ "<leader>'", snacks_picker("marks"), desc = "Marks" },
+		{ "<leader>.", snacks_picker("resume"), desc = "Last picker" },
+		{ "<leader>;", snacks_picker("jumps"), desc = "Jumps" },
+		{ "<leader>u", snacks_picker("undo"), desc = "Command history" },
+		{ '<leader>"', snacks_picker("registers"), desc = "Registers" },
 
-		{ "<leader>h$", picker("git_log_line"), desc = "Git: Blame line" },
-		{ "<leader>h%", picker("git_log_file"), desc = "Git: Log for file" },
-		{ "<leader>hB", picker("git_branches"), desc = "Git: Branches" },
-		{ "<leader>hH", picker("git_status"), desc = "Git: Status" },
-		{ "<leader>hl", picker("git_log"), desc = "Git: Search Log" },
+		{ "<leader>h$", snacks_picker("git_log_line"), desc = "Git: Blame line" },
+		{ "<leader>h%", snacks_picker("git_log_file"), desc = "Git: Log for file" },
+		{ "<leader>hB", snacks_picker("git_branches"), desc = "Git: Branches" },
+		{ "<leader>hH", snacks_picker("git_status"), desc = "Git: Status" },
+		{ "<leader>hl", snacks_picker("git_log"), desc = "Git: Search Log" },
 		{ "<leader>hl", git_log_range, mode = "v", desc = "Git: Range history" },
 
-		{ "<leader>cc", picker("qflist"), desc = "Quickfix List" },
+		{ "<leader>cc", snacks_picker("qflist"), desc = "Quickfix List" },
 
-		{ "<leader>na", picker("autocmds"), desc = "Autocmds" },
-		{ "<leader>nh", picker("help"), desc = "Help" },
-		{ "<leader>nH", picker("highlights"), desc = "Highlights" },
-		{ "<leader>nk", picker("keymaps"), desc = "Keymaps" },
+		{ "<leader>na", snacks_picker("autocmds"), desc = "Autocmds" },
+		{ "<leader>nh", snacks_picker("help"), desc = "Help" },
+		{ "<leader>nH", snacks_picker("highlights"), desc = "Highlights" },
+		{ "<leader>nk", snacks_picker("keymaps"), desc = "Keymaps" },
 	},
 	priority = 1000, -- Ensure this is loaded before other plugins that might use snacks
 	opts = {
