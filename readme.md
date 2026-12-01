@@ -443,11 +443,10 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>hB` branches
 - `<leader>hD` diff explorer
 - `<leader>hH` status (picker)
-- `<leader>hL` search log
 - `<leader>hM` review branch vs chosen base (defaults to default branch)
 - `<leader>hd` inline diff overlay (in place, vs index)
 - `<leader>hh` status
-- `<leader>hl` show range history (visual mode)
+- `<leader>hl` search log (normal) / show range history (visual)
 - `<leader>h%` log for file
 - `<leader>h$` blame line
 - `<leader>hR` discard file
