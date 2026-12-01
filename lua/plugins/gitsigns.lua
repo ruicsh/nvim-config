@@ -18,6 +18,20 @@ local EXCLUDE_FILETYPES = {
 	"gitrebase",
 }
 
+-- CodeDiff marks its diff windows with this window variable (and clears it on
+-- teardown). It owns hunk navigation there, so gitsigns stays out.
+local PANE_MARKER = "codediff_restore"
+
+-- Whether `bufnr` is displayed in a CodeDiff diff pane.
+local function in_diff_pane(bufnr)
+	for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+		if vim.w[win][PANE_MARKER] then
+			return true
+		end
+	end
+	return false
+end
+
 return {
 	"lewis6991/gitsigns.nvim",
 	opts = {
@@ -44,6 +58,12 @@ return {
 			-- Don't attach to excluded filetypes
 			if vim.tbl_contains(EXCLUDE_FILETYPES, vim.bo[bufnr].filetype) then
 				return
+			end
+
+			-- CodeDiff drives hunk navigation in its panes (and is the only
+			-- side that can cross file boundaries), so don't attach there.
+			if in_diff_pane(bufnr) then
+				return false
 			end
 
 			local gs = package.loaded.gitsigns
