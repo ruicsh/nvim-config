@@ -448,8 +448,8 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>hd` inline diff overlay (in place, vs index)
 - `<leader>hh` status
 - `<leader>hl` show range history (visual mode)
-- `<leader>hl%` log for file
-- `<leader>hl$` blame line
+- `<leader>h%` log for file
+- `<leader>h$` blame line
 - `<leader>hR` discard file
 - `<leader>hr` discard hunk
 - `<leader>hS` stage file
