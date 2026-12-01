@@ -23,6 +23,19 @@ local git_log_on_confirm = function(picker, item)
 	end
 end
 
+-- `git log -L` for the visual selection. Snacks' `git_log_line` only covers
+-- the cursor line, so pass the range as raw git args.
+local git_log_range = function()
+	local start_line = vim.fn.line("v")
+	local end_line = vim.fn.line(".")
+	-- `git log -L` needs a forward range
+	if start_line > end_line then
+		start_line, end_line = end_line, start_line
+	end
+	local range = string.format("%d,%d:%s", start_line, end_line, vim.fn.expand("%:p"))
+	require("snacks").picker.git_log({ cmd_args = { "-L", range } })
+end
+
 local lsp_calls = { auto_confirm = false }
 
 -- File location for an item (`@path:line`), or nil when it is not a file.
@@ -257,6 +270,7 @@ return {
 		{ "<leader>hB", picker("git_branches"), desc = "Git: Branches" },
 		{ "<leader>hH", picker("git_status"), desc = "Git: Status" },
 		{ "<leader>hl", picker("git_log"), desc = "Git: Search Log" },
+		{ "<leader>hl", git_log_range, mode = "v", desc = "Git: Range history" },
 
 		{ "<leader>cc", picker("qflist"), desc = "Quickfix List" },
 
