@@ -442,10 +442,10 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>h<c-bslash>` AI review branch vs chosen base (defaults to default branch)
 - `<leader>hB` branches
 - `<leader>hD` diff explorer
-- `<leader>hH` status (picker)
+- `<leader>hH` status (fugitive)
 - `<leader>hM` review branch vs chosen base (defaults to default branch)
 - `<leader>hd` inline diff overlay (in place, vs index)
-- `<leader>hh` status
+- `<leader>hh` status (picker)
 - `<leader>hl` search log (normal) / show range history (visual)
 - `<leader>h%` log for file
 - `<leader>h$` blame line
