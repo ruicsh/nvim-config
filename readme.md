@@ -61,7 +61,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 ### AI
 
 - [copilot.lua](https://github.com/zbirenbaum/copilot.lua) - Suggestions (copilot)
-- [reviewer](https://github.com/ruicsh/reviewer.nvim) - Send inline review comments to agent
+- [revoir](https://github.com/ruicsh/revoir.nvim) - Send inline review comments to agent
 - [sidekick.lua](https://github.com/folke/sidekick.nvim) - Agentic
 
 ### Editor
