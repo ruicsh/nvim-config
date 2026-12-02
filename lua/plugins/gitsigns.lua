@@ -15,6 +15,7 @@ local icons = {
 -- gitsigns already skips non-normal buffers (buftype ~= ""), so UI, picker,
 -- and terminal buffers need no entry here.
 local EXCLUDE_FILETYPES = {
+	"fugitive",
 	"gitcommit",
 	"gitrebase",
 }

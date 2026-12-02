@@ -317,7 +317,7 @@ return {
 		{ "<leader>h$", snacks_picker("git_log_line"), desc = "Git: Blame line" },
 		{ "<leader>h%", snacks_picker("git_log_file"), desc = "Git: Log for file" },
 		{ "<leader>hB", snacks_picker("git_branches"), desc = "Git: Branches" },
-		{ "<leader>hh", snacks_picker("git_status"), desc = "Git: Status" },
+		{ "<leader>hH", snacks_picker("git_status"), desc = "Git: Status" },
 		{ "<leader>hl", snacks_picker("git_log"), desc = "Git: Search Log" },
 		{ "<leader>hl", git_log_range, mode = "v", desc = "Git: Range history" },
 

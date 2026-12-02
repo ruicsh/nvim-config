@@ -398,8 +398,20 @@ loadColorSet({
 	FlashLabelCharMode = { bg = "NONE", style = "underline" },
 })
 
--- diff
+-- fugitive
 loadColorSet({
+	-- git status
+	fugitiveHunk = { fg = c.nord3_900 },
+	fugitiveIgnoredHeading = { fg = c.nord3 },
+	fugitiveMergedHeading = { fg = c.nord8 },
+	fugitiveRemoteHeading = { fg = c.nord9 },
+	fugitiveStagedHeading = { fg = c.nord14 },
+	fugitiveStashedHeading = { fg = c.nord12 },
+	fugitiveSymbolicRef = { fg = c.nord4 },
+	fugitiveUnmergedHeading = { fg = c.nord13 },
+	fugitiveUnstagedHeading = { fg = c.nord13 },
+	fugitiveUntrackedHeading = { fg = c.nord11 },
+	-- diff
 	diffAdded = { link = "Added" },
 	diffChanged = { fg = c.nord13, bg = "NONE" },
 	diffFile = { fg = c.nord7 },

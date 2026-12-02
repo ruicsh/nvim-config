@@ -6,7 +6,7 @@
 local augroup = vim.api.nvim_create_augroup("ruicsh/autocmds/review-conceal", { clear = true })
 
 local function in_review_window(win)
-	-- diff windows set 'diff' in their own windows only.
+	-- fugitive's :Gdiffsplit sets 'diff' in its own windows only.
 	if vim.wo[win].diff then
 		return true
 	end

@@ -116,7 +116,7 @@ local function c_mode()
 		mode = "DIR"
 	elseif ft == "vim" then
 		mode = "VIM"
-	elseif ft == "gitcommit" or vim.wo.diff then
+	elseif ft == "fugitive" or ft == "gitcommit" or vim.wo.diff then
 		mode = "GIT"
 	elseif ft == "messages" then
 		mode = "MESSAGES"
@@ -152,6 +152,8 @@ local function c_filename(bufnr)
 
 	if bt == "terminal" then
 		return ""
+	elseif ft == "fugitive" then
+		line = line .. "GIT STATUS"
 	elseif ft == "gitcommit" then
 		line = line .. "GIT COMMIT"
 	elseif ft == "codediff-explorer" then
