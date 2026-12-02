@@ -9,7 +9,7 @@ return {
 		end
 
 		return {
-			{ "<leader>hh", git_status, desc = "Git: Status" },
+			{ "<leader>hH", git_status, desc = "Git: Status" },
 		}
 	end,
 }
