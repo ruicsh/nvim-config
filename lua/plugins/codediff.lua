@@ -116,13 +116,14 @@ return {
 			width = 60,
 		},
 		keymaps = {
-			-- Read-only review surface: every git write is unbound.
 			view = {
 				diff_get = false,
 				diff_put = false,
-				stage_hunk = false,
-				unstage_hunk = false,
-				discard_hunk = false,
+				next_file = "<c-n>",
+				prev_file = "<c-p>",
+				stage_hunk = "<leader>hs",
+				unstage_hunk = "<leader>hu",
+				discard_hunk = "<leader>hd",
 				toggle_stage = false,
 			},
 			explorer = {
