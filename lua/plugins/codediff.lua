@@ -38,6 +38,39 @@ return {
 		}
 	end,
 	init = function()
+		local lifecycle = require("codediff.ui.lifecycle")
+
+		-- A deleted file's pane shows the old revision like any other buffer,
+		-- so it reads as current code. codediff loads that content async, so
+		-- wait for the loaded event, then drop syntax and paint the buffer
+		-- with Comment. `single_side == "original"` is the deleted-file pane;
+		-- added/untracked files use "modified".
+		local ns_deleted = vim.api.nvim_create_namespace("codediff-deleted-dim")
+
+		vim.api.nvim_create_autocmd("User", {
+			pattern = "CodeDiffVirtualFileLoaded",
+			callback = function(ev)
+				local buf = ev.data.buf
+				local tabpage = lifecycle.find_tabpage_by_buffer(buf)
+				local session = tabpage and lifecycle.get_session(tabpage)
+				if not session or session.single_side ~= "original" or session.original_bufnr ~= buf then
+					return
+				end
+
+				vim.treesitter.stop(buf)
+				vim.bo[buf].syntax = ""
+
+				vim.api.nvim_buf_clear_namespace(buf, ns_deleted, 0, -1)
+				vim.api.nvim_buf_set_extmark(buf, ns_deleted, 0, 0, {
+					end_row = vim.api.nvim_buf_line_count(buf),
+					end_col = 0,
+					hl_group = "Comment",
+					hl_eol = true,
+					priority = 200,
+				})
+			end,
+		})
+
 		-- codediff forces 'wrap' off in its panes on every window event and
 		-- render, so re-apply soft-wrap after those handlers have run: schedule,
 		-- then act once codediff has flagged the window.
@@ -72,7 +105,6 @@ return {
 			-- window, so page-up/page-down scroll the diff instead of the tree.
 			callback = function(ev)
 				local tabpage = ev.data.tabpage
-				local lifecycle = require("codediff.ui.lifecycle")
 
 				local original_win, mod_win = lifecycle.get_windows(tabpage)
 				for _, win in ipairs({ original_win, mod_win }) do
