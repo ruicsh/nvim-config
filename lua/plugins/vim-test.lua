@@ -56,21 +56,35 @@ local test_keys = {
 	{ "<leader>bn", "<cmd>TestNearest<cr>", desc = "Tests: Run nearest" },
 }
 
--- codediff panes bind <leader>b to toggle the explorer. Shadow the vim-test
--- prefix in those buffers so it neither runs tests nor makes Vim wait for a
--- longer match while toggling the explorer.
-vim.api.nvim_create_autocmd("BufEnter", {
-	group = augroup,
-	callback = function(ev)
-		local name = vim.api.nvim_buf_get_name(ev.buf)
-		local is_codediff = name:match("^codediff://") ~= nil or vim.fs.basename(name):match("^CodeDiff ") ~= nil
-		if not is_codediff then
-			return
+-- codediff panes bind <leader>b to toggle the explorer, so shadow the vim-test
+-- prefix there. Detect by state, not name: inline panes reuse the real file
+-- buffer. Panes set `w:codediff_restore`; panels use `codediff-*` filetypes.
+local function is_codediff_buffer(buf)
+	if vim.bo[buf].filetype:match("^codediff") then
+		return true
+	end
+	for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+		if vim.w[win].codediff_restore == 1 then
+			return true
 		end
+	end
+	return false
+end
 
-		for _, key in ipairs(test_keys) do
-			vim.keymap.set("n", key[1], "<nop>", { buffer = ev.buf })
-		end
+local function shadow_test_keys(buf)
+	if not is_codediff_buffer(buf) then
+		return
+	end
+	for _, key in ipairs(test_keys) do
+		vim.keymap.set("n", key[1], "<nop>", { buffer = buf })
+	end
+end
+
+-- WinEnter too: the first BufEnter can fire before `codediff_restore` is set.
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
+	group = augroup,
+	callback = function()
+		shadow_test_keys(vim.api.nvim_get_current_buf())
 	end,
 })
 
