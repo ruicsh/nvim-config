@@ -49,14 +49,34 @@ vim.api.nvim_create_autocmd("BufEnter", {
 	end,
 })
 
+local test_keys = {
+	{ "<leader>b%", "<cmd>TestFile<cr>", desc = "Tests: Run file" },
+	{ "<leader>ba", "<cmd>TestSuite<cr>", desc = "Tests: Run all" },
+	{ "<leader>bb", "<cmd>TestLast<cr>", desc = "Tests: Run last" },
+	{ "<leader>bn", "<cmd>TestNearest<cr>", desc = "Tests: Run nearest" },
+}
+
+-- codediff panes bind <leader>b to toggle the explorer. Shadow the vim-test
+-- prefix in those buffers so it neither runs tests nor makes Vim wait for a
+-- longer match while toggling the explorer.
+vim.api.nvim_create_autocmd("BufEnter", {
+	group = augroup,
+	callback = function(ev)
+		local name = vim.api.nvim_buf_get_name(ev.buf)
+		local is_codediff = name:match("^codediff://") ~= nil or vim.fs.basename(name):match("^CodeDiff ") ~= nil
+		if not is_codediff then
+			return
+		end
+
+		for _, key in ipairs(test_keys) do
+			vim.keymap.set("n", key[1], "<nop>", { buffer = ev.buf })
+		end
+	end,
+})
+
 return {
 	"vim-test/vim-test",
-	keys = {
-		{ "<leader>b%", "<cmd>TestFile<cr>", desc = "Tests: Run file" },
-		{ "<leader>ba", "<cmd>TestSuite<cr>", desc = "Tests: Run all" },
-		{ "<leader>bb", "<cmd>TestLast<cr>", desc = "Tests: Run last" },
-		{ "<leader>bn", "<cmd>TestNearest<cr>", desc = "Tests: Run nearest" },
-	},
+	keys = test_keys,
 	config = function()
 		-- Enable JavaScript runners: Angular, Vitest, Playwright
 		vim.g["test#enabled_runners"] = { "javascript#ngtest", "javascript#vitest", "javascript#playwright" }
