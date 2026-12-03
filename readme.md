@@ -438,10 +438,10 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 ### Git
 
 - `[c` previous change (`]c` next)
+- `<leader>gd` diff explorer
 - `<leader>h~` diff `HEAD~{count}..HEAD`
 - `<leader>h<c-bslash>` AI review branch vs chosen base (defaults to default branch)
 - `<leader>hB` branches
-- `<leader>hD` diff explorer
 - `<leader>hH` status (fugitive)
 - `<leader>hM` review branch vs chosen base (defaults to default branch)
 - `<leader>hd` inline diff overlay (in place, vs index)

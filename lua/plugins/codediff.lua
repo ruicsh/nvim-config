@@ -32,7 +32,7 @@ return {
 		end
 
 		return {
-			{ "<leader>hD", "<cmd>CodeDiff<cr>", desc = "Git: Diff (explorer)" },
+			{ "<leader>gd", "<cmd>CodeDiff<cr>", desc = "Git: Diff (explorer)" },
 			{ "<leader>hM", review_branch, desc = "Git: Review branch vs merge-base" },
 			{ "<leader>h~", diff_back, desc = "Git: Diff HEAD~{count}..HEAD" },
 		}
