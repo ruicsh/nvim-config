@@ -141,6 +141,7 @@ return {
 		},
 		explorer = {
 			focus_on_select = true,
+			initial_focus = "modified",
 			line_stats = {
 				enabled = true,
 			},
