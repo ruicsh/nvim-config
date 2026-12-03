@@ -151,8 +151,6 @@ return {
 			view = {
 				diff_get = false,
 				diff_put = false,
-				next_file = "<c-n>",
-				prev_file = "<c-p>",
 				stage_hunk = "<leader>hs",
 				unstage_hunk = "<leader>hu",
 				discard_hunk = "<leader>hd",
