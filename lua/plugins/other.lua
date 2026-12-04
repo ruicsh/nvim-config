@@ -8,7 +8,7 @@ return {
 		{ "=<space>", "<cmd>Other source<cr>", desc = "Alternate: Open source file" },
 		{ "=s", "<cmd>Other style<cr>", desc = "Alternate: Open style file" },
 		{ "=b", "<cmd>Other test<cr>", desc = "Alternate: Open test file" },
-		{ "=m", "<cmd>Other template<cr>", desc = "Alternate: Open template file" },
+		{ "=h", "<cmd>Other html<cr>", desc = "Alternate: Open template file" },
 		{ "=y", "<cmd>Other story<cr>", desc = "Alternate: Open story file" },
 	},
 	opts = {
@@ -16,7 +16,7 @@ return {
 			{ -- angular (source)
 				pattern = "(.*).component.ts$",
 				target = {
-					{ target = "%1.component.html", context = "template" },
+					{ target = "%1.component.html", context = "html" },
 					{ target = "%1.component.scss", context = "style" },
 					{ target = "%1.component.test.ts", context = "test" },
 					{ target = "%1.component.spec.ts", context = "test" },
@@ -26,18 +26,27 @@ return {
 				pattern = "(.*).component.scss$",
 				target = {
 					{ target = "%1.component.ts", context = "source" },
-					{ target = "%1.component.html", context = "template" },
+					{ target = "%1.component.html", context = "html" },
 					{ target = "%1.component.test.ts", context = "test" },
 					{ target = "%1.component.spec.ts", context = "test" },
 				},
 			},
-			{ -- angular (template)
+			{ -- angular (html)
 				pattern = "(.*).component.html$",
 				target = {
 					{ target = "%1.component.ts", context = "source" },
 					{ target = "%1.component.scss", context = "style" },
 					{ target = "%1.component.test.ts", context = "test" },
 					{ target = "%1.component.spec.ts", context = "test" },
+				},
+			},
+			{ -- html
+				pattern = "(.*).html$",
+				target = {
+					{ target = "%1.ts", context = "source" },
+					{ target = "%1.scss", context = "style" },
+					{ target = "%1.test.ts", context = "test" },
+					{ target = "%1.spec.ts", context = "test" },
 				},
 			},
 			{ -- typescript (test/spec)
@@ -59,6 +68,7 @@ return {
 					{ target = "%1.spec.ts", context = "test" },
 					{ target = "%1.test.tsx", context = "test" },
 					{ target = "%1.spec.tsx", context = "test" },
+					{ target = "%1.html", context = "html" },
 				},
 			},
 			{ -- typescript
@@ -68,6 +78,7 @@ return {
 					{ target = "%1.test.tsx", context = "test" },
 					{ target = "%1.spec.ts", context = "test" },
 					{ target = "%1.spec.tsx", context = "test" },
+					{ target = "%1.html", context = "html" },
 				},
 			},
 			{ -- react (test/spec)
