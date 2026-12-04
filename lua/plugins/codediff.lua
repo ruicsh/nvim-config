@@ -93,9 +93,27 @@ return {
 			end)
 		end
 
+		local function sync_tabpage(tabpage)
+			local original_win, mod_win = lifecycle.get_windows(tabpage)
+			for _, win in ipairs({ original_win, mod_win }) do
+				if win then
+					sync_wrap(win)
+				end
+			end
+		end
+
 		vim.api.nvim_create_autocmd({ "BufWinEnter", "BufEnter", "WinEnter", "FileType" }, {
 			callback = function()
 				sync_wrap(vim.api.nvim_get_current_win())
+			end,
+		})
+
+		-- Render turns 'wrap' off again after the open/enter handlers have
+		-- re-applied it, which left async-loaded panes (e.g. markdown) unwrapped.
+		vim.api.nvim_create_autocmd("User", {
+			pattern = "CodeDiffRender",
+			callback = function(ev)
+				sync_tabpage(ev.data.tabpage)
 			end,
 		})
 
@@ -106,13 +124,9 @@ return {
 			callback = function(ev)
 				local tabpage = ev.data.tabpage
 
-				local original_win, mod_win = lifecycle.get_windows(tabpage)
-				for _, win in ipairs({ original_win, mod_win }) do
-					if win then
-						sync_wrap(win)
-					end
-				end
+				sync_tabpage(tabpage)
 
+				local _, mod_win = lifecycle.get_windows(tabpage)
 				local panel_view = lifecycle.get_panel_view(tabpage)
 				if not panel_view or not mod_win then
 					return
