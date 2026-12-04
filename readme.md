@@ -210,7 +210,7 @@ Random features added.
 - `==` switch to
 - `=<space>` switch to source
 - `=b` switch to test
-- `=m` switch to template
+- `=h` switch to html
 - `=s` switch to style
 - `=y` switch to story
 
