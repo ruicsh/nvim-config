@@ -97,7 +97,7 @@ return {
 		end
 
 		return {
-			{ "<bar>", pick_window, desc = "Windows: Pick" },
+			{ "~", pick_window, desc = "Windows: Pick" },
 			{ "<c-w>w", pick_window, desc = "Windows: Pick" },
 			{ "<c-w><c-w>", pick_window, desc = "Windows: Pick" },
 			{ "<c-w>W", pick_floating_window, desc = "Windows: Pick Floating" },
