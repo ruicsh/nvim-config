@@ -3,6 +3,8 @@
 
 return {
 	"folke/snacks.nvim",
+	-- Load before the first buffer is read so indent guides attach to it.
+	event = "BufReadPre",
 	opts = {
 		indent = {
 			animate = {
