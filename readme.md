@@ -254,7 +254,6 @@ Random features added.
 - `<leader>'` marks
 - `<leader>;` jumps
 - `<leader>u` command history
-- `<leader>p` clipboard history
 - `*`/`#` search word under cursor forward/backward
 - `g*`/`g#` search partial word forward/backward
 - `[/` search word under cursor

@@ -594,9 +594,6 @@ return {
 						},
 					},
 				},
-				yanky = {
-					layout = "no_preview",
-				},
 			},
 			ui_select = true,
 			win = {
