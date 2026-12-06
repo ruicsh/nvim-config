@@ -134,7 +134,8 @@ return {
 			k("n", "<leader>hs", gs.stage_hunk, "Git: stage hunk")
 			k("n", "<leader>hS", gs.stage_buffer, "Git: stage file")
 			k("v", "<leader>hs", function()
-				gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v", true) })
+				local first, last = selected_range()
+				gs.stage_hunk({ first, last })
 			end, "Git: stage hunk")
 
 			-- Reset
