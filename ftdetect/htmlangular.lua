@@ -5,7 +5,11 @@ local group = vim.api.nvim_create_augroup("ruicsh/ftdetect/htmlangular", { clear
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 	group = group,
 	pattern = "*.component.html",
-	callback = function()
-		vim.bo.filetype = "htmlangular"
+	callback = function(args)
+		-- Detection runs first; keep very large templates on the bigfile guard.
+		if vim.bo[args.buf].filetype == "bigfile" then
+			return
+		end
+		vim.bo[args.buf].filetype = "htmlangular"
 	end,
 })
