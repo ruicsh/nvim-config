@@ -4,11 +4,15 @@
 return {
 	"folke/flash.nvim",
 	keys = function()
-		local flash = require("flash")
+		local f = function(method)
+			return function()
+				require("flash")[method]()
+			end
+		end
 
 		return {
-			{ "s", flash.jump, desc = "Flash: Jump" },
-			{ "<leader><s-v>", flash.treesitter, desc = "Flash: Treesitter" },
+			{ "s", f("jump"), desc = "Flash: Jump" },
+			{ "<leader><s-v>", f("treesitter"), desc = "Flash: Treesitter" },
 		}
 	end,
 	opts = {

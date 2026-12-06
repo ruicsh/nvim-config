@@ -4,23 +4,21 @@
 return {
 	"ruicsh/text-case.nvim",
 	keys = function()
-		local tc = require("textcase")
-
 		local function current_word(op)
 			return function()
-				tc.current_word(op)
+				require("textcase").current_word(op)
 			end
 		end
 
 		local function lsp_rename(op)
 			return function()
-				tc.lsp_rename(op)
+				require("textcase").lsp_rename(op)
 			end
 		end
 
 		local function operator(op)
 			return function()
-				tc.operator(op)
+				require("textcase").operator(op)
 			end
 		end
 

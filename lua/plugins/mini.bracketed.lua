@@ -4,12 +4,10 @@
 return {
 	"nvim-mini/mini.bracketed",
 	keys = function()
-		local mb = require("mini.bracketed")
-
 		local function goto_diag_error(direction)
 			return function()
 				local opts = { severity = vim.diagnostic.severity.ERROR }
-				mb.diagnostic(direction, opts)
+				require("mini.bracketed").diagnostic(direction, opts)
 			end
 		end
 

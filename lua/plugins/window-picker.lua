@@ -4,8 +4,6 @@
 return {
 	"s1n7ax/nvim-window-picker",
 	keys = function()
-		local picker = require("window-picker")
-
 		-- v2 has no filter rule for floating windows. filter_func replaces the
 		-- default filter entirely, so it must also drop the current window and
 		-- unfocusable windows itself.
@@ -25,6 +23,7 @@ return {
 		end
 
 		local pick_window = function()
+			local picker = require("window-picker")
 			local tabid = vim.api.nvim_get_current_tabpage()
 			local wins = vim.api.nvim_tabpage_list_wins(tabid)
 
@@ -87,7 +86,7 @@ return {
 		end
 
 		local close_window = function()
-			local picked_window_id = picker.pick_window({
+			local picked_window_id = require("window-picker").pick_window({
 				filter_func = picker_filter(false),
 			})
 

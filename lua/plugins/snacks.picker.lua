@@ -323,6 +323,15 @@ return {
 
 		{ "<leader>cc", snacks_picker("qflist"), desc = "Quickfix List" },
 
+		-- Override default LSP keymaps with snacks.picker variants
+		{ "gO", snacks_picker("lsp_symbols"), desc = "LSP: Symbols", unique = false },
+		{ "grr", snacks_picker("lsp_references"), desc = "LSP: References", unique = false },
+		{ "grI", snacks_picker("lsp_incoming_calls"), desc = "LSP: Incoming Calls" },
+		{ "grO", snacks_picker("lsp_outgoing_calls"), desc = "LSP: Outgoing Calls" },
+		-- Instead of using quickfix list, use snacks.picker
+		{ "<leader>dD", snacks_picker("diagnostics"), desc = "LSP: Diagnostics (workspace)" },
+		{ "<leader>dd", snacks_picker("diagnostics_buffer"), desc = "LSP: Diagnostics (file)" },
+
 		{ "<leader>na", snacks_picker("autocmds"), desc = "Autocmds" },
 		{ "<leader>nh", snacks_picker("help"), desc = "Help" },
 		{ "<leader>nH", snacks_picker("highlights"), desc = "Highlights" },

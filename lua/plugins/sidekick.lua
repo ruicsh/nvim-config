@@ -28,8 +28,6 @@ end
 return {
 	"folke/sidekick.nvim",
 	opts = function()
-		local Diag = require("sidekick.cli.context.diagnostics")
-
 		-- Returns a function listing the namespaces of `diagnostics` that do
 		-- not come from any of `excluded`, matched against namespace names and
 		-- each diagnostic's `source`.
@@ -67,9 +65,11 @@ return {
 			cli = {
 				context = {
 					diagnostics = function(ctx)
+						local Diag = require("sidekick.cli.context.diagnostics")
 						return Diag.get(ctx, { namespace = without_excluded(vim.diagnostic.get(ctx.buf)) })
 					end,
 					diagnostics_all = function(ctx)
+						local Diag = require("sidekick.cli.context.diagnostics")
 						return Diag.get(ctx, { all = true, namespace = without_excluded(vim.diagnostic.get()) })
 					end,
 				},
@@ -114,7 +114,6 @@ return {
 		end
 	end,
 	keys = function()
-		local cli = require("sidekick.cli")
 		local tool = T.env.get("AI_CODING_AGENT_TOOL")
 
 		local a = {
@@ -127,7 +126,7 @@ return {
 				T.ai.send("{diagnostics}")
 			end,
 			show = function()
-				cli.show({ name = tool })
+				require("sidekick.cli").show({ name = tool })
 			end,
 		}
 

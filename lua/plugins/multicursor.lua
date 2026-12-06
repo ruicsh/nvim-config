@@ -4,45 +4,31 @@
 return {
 	"jake-stewart/multicursor.nvim",
 	keys = function()
-		local mc = require("multicursor-nvim")
-
-		local function lineAddCursor(direction)
+		local modes = { "n", "x" }
+		local f = function(method, direction)
 			return function()
-				mc.lineAddCursor(direction)
-			end
-		end
-
-		local function lineSkipCursor(direction)
-			return function()
-				mc.lineSkipCursor(direction)
-			end
-		end
-
-		local function matchAddCursor(direction)
-			return function()
-				mc.matchAddCursor(direction)
-			end
-		end
-
-		local function matchSkipCursor(direction)
-			return function()
-				mc.matchSkipCursor(direction)
+				local mc = require("multicursor-nvim")
+				if direction then
+					mc[method](direction)
+				else
+					mc[method]()
+				end
 			end
 		end
 
 		return {
 			-- Add or skip cursor above/below the main cursor.
-			{ "<s-up>", lineAddCursor(-1), desc = "MultiCursor: Add above", mode = { "n", "x" } },
-			{ "<s-down>", lineAddCursor(1), desc = "MultiCursor: Add below", mode = { "n", "x" } },
-			{ "<leader><s-up>", lineSkipCursor(-1), desc = "MultiCursor: Skip above", mode = { "n", "x" } },
-			{ "<leader><s-down>", lineSkipCursor(1), desc = "MultiCursor: Skip below", mode = { "n", "x" } },
+			{ "<s-up>", f("lineAddCursor", -1), desc = "MultiCursor: Add above", mode = modes },
+			{ "<s-down>", f("lineAddCursor", 1), desc = "MultiCursor: Add below", mode = modes },
+			{ "<leader><s-up>", f("lineSkipCursor", -1), desc = "MultiCursor: Skip above", mode = modes },
+			{ "<leader><s-down>", f("lineSkipCursor", 1), desc = "MultiCursor: Skip below", mode = modes },
 
-			{ "<c-s-down>", matchAddCursor(1), desc = "MultiCursor: Add next match", mode = { "n", "x" } },
-			{ "<c-s-up>", matchAddCursor(-1), desc = "MultiCursor: Add previous match", mode = { "n", "x" } },
-			{ "<leader><c-s-down>", matchSkipCursor(1), desc = "MultiCursor: Skip next match", mode = { "n", "x" } },
-			{ "<leader><c-s-up>", matchSkipCursor(-1), desc = "MultiCursor: Skip previous match", mode = { "n", "x" } },
+			{ "<c-s-down>", f("matchAddCursor", 1), desc = "MultiCursor: Add next match", mode = modes },
+			{ "<c-s-up>", f("matchAddCursor", -1), desc = "MultiCursor: Add previous match", mode = modes },
+			{ "<leader><c-s-down>", f("matchSkipCursor", 1), desc = "MultiCursor: Skip next match", mode = modes },
+			{ "<leader><c-s-up>", f("matchSkipCursor", -1), desc = "MultiCursor: Skip previous match", mode = modes },
 
-			{ "<leader>mm", mc.toggleCursor, desc = "MultiCursor: Toggle", mode = { "n", "x" } },
+			{ "<leader>mm", f("toggleCursor"), desc = "MultiCursor: Toggle", mode = modes },
 		}
 	end,
 	config = function()

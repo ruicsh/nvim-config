@@ -6,11 +6,15 @@ local T = require("lib")
 return {
 	"folke/snacks.nvim",
 	keys = function(_, keys)
-		local zen = require("snacks").zen
+		local f = function(method)
+			return function()
+				require("snacks").zen[method]()
+			end
+		end
 
 		vim.list_extend(keys, {
-			{ "<leader>z", zen.zen, desc = "ZenMode: Toggle" },
-			{ "<c-w>z", zen.zoom, desc = "ZenMode: Zoom" },
+			{ "<leader>z", f("zen"), desc = "ZenMode: Toggle" },
+			{ "<c-w>z", f("zoom"), desc = "ZenMode: Zoom" },
 		})
 		return keys
 	end,

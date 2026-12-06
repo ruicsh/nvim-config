@@ -38,8 +38,6 @@ return {
 		}
 	end,
 	init = function()
-		local lifecycle = require("codediff.ui.lifecycle")
-
 		-- A deleted file's pane shows the old revision like any other buffer,
 		-- so it reads as current code. codediff loads that content async, so
 		-- wait for the loaded event, then drop syntax and paint the buffer
@@ -50,6 +48,7 @@ return {
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "CodeDiffVirtualFileLoaded",
 			callback = function(ev)
+				local lifecycle = require("codediff.ui.lifecycle")
 				local buf = ev.data.buf
 				local tabpage = lifecycle.find_tabpage_by_buffer(buf)
 				local session = tabpage and lifecycle.get_session(tabpage)
@@ -94,6 +93,7 @@ return {
 		end
 
 		local function sync_tabpage(tabpage)
+			local lifecycle = require("codediff.ui.lifecycle")
 			local original_win, mod_win = lifecycle.get_windows(tabpage)
 			for _, win in ipairs({ original_win, mod_win }) do
 				if win then
@@ -126,6 +126,7 @@ return {
 
 				sync_tabpage(tabpage)
 
+				local lifecycle = require("codediff.ui.lifecycle")
 				local _, mod_win = lifecycle.get_windows(tabpage)
 				local panel_view = lifecycle.get_panel_view(tabpage)
 				if not panel_view or not mod_win then

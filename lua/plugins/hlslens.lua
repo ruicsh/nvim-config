@@ -4,13 +4,11 @@
 return {
 	"kevinhwang91/nvim-hlslens",
 	keys = function()
-		local hlslens = require("hlslens")
-
 		local function browse(key)
 			return function()
 				-- `silent!` so a missing next/previous match doesn't throw E486
 				vim.cmd("silent! normal! " .. vim.v.count1 .. key .. "zv")
-				hlslens.start()
+				require("hlslens").start()
 			end
 		end
 
@@ -18,7 +16,7 @@ return {
 			return function()
 				vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "n", false)
 				vim.cmd("normal! zv")
-				hlslens.start()
+				require("hlslens").start()
 			end
 		end
 

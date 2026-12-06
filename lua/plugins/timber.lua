@@ -17,14 +17,12 @@ local counter = 0
 return {
 	"Goose97/timber.nvim",
 	keys = function()
-		local actions = require("timber.actions")
-
 		local function insert_time_log(position)
 			return function()
 				local template = position == "surround" and "default" or "time"
 				local templates = position == "surround" and { before = "time", after = "time" } or {}
 
-				actions.insert_log({
+				require("timber.actions").insert_log({
 					template = template,
 					templates = templates,
 					position = position,
@@ -34,7 +32,7 @@ return {
 
 		local function insert_breakpoint(position)
 			return function()
-				actions.insert_log({
+				require("timber.actions").insert_log({
 					template = "breakpoint",
 					position = position,
 				})

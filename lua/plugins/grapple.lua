@@ -4,10 +4,9 @@
 return {
 	"cbochs/grapple.nvim",
 	keys = function()
-		local grapple = require("grapple")
-
 		local function jump_to_tag(name)
 			return function()
+				local grapple = require("grapple")
 				local tag = grapple.find({ name = name })
 				if tag then
 					-- Check if the file is already open in any window
@@ -29,6 +28,7 @@ return {
 
 		local function toggle_tag(name)
 			return function()
+				local grapple = require("grapple")
 				if grapple.exists({ name = name }) then
 					grapple.untag({ name = name })
 				else

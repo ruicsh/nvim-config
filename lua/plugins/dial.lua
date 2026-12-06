@@ -4,11 +4,9 @@
 return {
 	"monaqa/dial.nvim",
 	keys = function()
-		local dial = require("dial.map")
-
 		local function map(direction, mode)
 			return function()
-				dial.manipulate(direction, mode)
+				require("dial.map").manipulate(direction, mode)
 			end
 		end
 

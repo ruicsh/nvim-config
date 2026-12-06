@@ -71,15 +71,13 @@ return {
 		-- https://github.com/nvim-treesitter/nvim-treesitter-textobjects
 		"nvim-treesitter/nvim-treesitter-textobjects",
 		keys = function()
-			local ts_move = require("nvim-treesitter-textobjects.move")
-
 			local function go_to(direction, query)
 				return function()
 					-- If it's moving to a function, add jump to jumplist (native behavior).
 					if vim.startswith(query, "@function") then
 						vim.cmd("normal! m'")
 					end
-					ts_move["goto_" .. direction .. "_start"](query, "textobjects")
+					require("nvim-treesitter-textobjects.move")["goto_" .. direction .. "_start"](query, "textobjects")
 				end
 			end
 

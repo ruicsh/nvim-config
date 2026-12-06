@@ -162,22 +162,6 @@ end
 --
 -- }}}
 
--- LSP {{{
---
--- Override default LSP keymaps with snacks.picker variants
-local picker = require("snacks.picker")
-
-k("gO", picker.lsp_symbols, { desc = "LSP: Symbols", unique = false })
-k("grr", picker.lsp_references, { desc = "LSP: References", unique = false })
-k("grI", picker.lsp_incoming_calls, { desc = "LSP: Incoming Calls" })
-k("grO", picker.lsp_outgoing_calls, { desc = "LSP: Outgoing Calls" })
-
--- Instead of using quickfix list, use snacks.picker
-k("<leader>dD", picker.diagnostics, { desc = "LSP: Diagnostics (workspace)" })
-k("<leader>dd", picker.diagnostics_buffer, { desc = "LSP: Diagnostics (file)" })
---
--- }}}
-
 -- Yank current path {{{
 --
 local function yank_current_path()

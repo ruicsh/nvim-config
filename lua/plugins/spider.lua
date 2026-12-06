@@ -4,11 +4,9 @@
 return {
 	"chrisgrieser/nvim-spider",
 	keys = function()
-		local spider = require("spider")
-
 		local function motion(key)
 			return function()
-				spider.motion(key)
+				require("spider").motion(key)
 			end
 		end
 
