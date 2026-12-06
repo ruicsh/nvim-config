@@ -5,6 +5,13 @@ M.is_windows = function()
 	return vim.fn.has("win32") == 1
 end
 
+-- True for fugitive's virtual buffers (`fugitive://…`).
+---@param bufnr? number
+---@return boolean
+M.is_fugitive = function(bufnr)
+	return vim.api.nvim_buf_get_name(bufnr or 0):match("^fugitive://") ~= nil
+end
+
 M.urlencode = function(str)
 	return (str:gsub("[^%w%-_%.~]", function(c)
 		return string.format("%%%02X", string.byte(c))
@@ -33,27 +40,16 @@ M.diagnostic_counts = function(bufnr)
 	return results
 end
 
---- Get a buffer-local variable. Falls back to the alternate buffer when no specific buffer is given.
+--- Get a buffer-local variable, or nil when unset or empty.
 ---@param name string
----@param bufnr? number
+---@param bufnr? number defaults to the current buffer
 ---@return any
 M.get_buf_var = function(name, bufnr)
-	if bufnr then
-		local ok, val = pcall(vim.api.nvim_buf_get_var, bufnr, name)
-		if ok and val and val ~= "" then
-			return val
-		end
-		return nil
+	local ok, val = pcall(vim.api.nvim_buf_get_var, bufnr or 0, name)
+	if ok and val and val ~= "" then
+		return val
 	end
-
-	local val = vim.b[name]
-	if val == nil or val == "" then
-		local alt_buf = vim.fn.bufnr("#")
-		if alt_buf > 0 and vim.api.nvim_buf_is_valid(alt_buf) then
-			val = vim.b[alt_buf][name]
-		end
-	end
-	return val
+	return nil
 end
 
 return M
