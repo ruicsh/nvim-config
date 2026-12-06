@@ -1,5 +1,7 @@
 -- Set default filetype to markdown for new, undetected, or unnamed buffers.
 
+local T = require("lib")
+
 local augroup = vim.api.nvim_create_augroup("ruicsh/autocmds/default-filetype", { clear = true })
 
 -- The initial unnamed buffer is entered before VimEnter. Assigning markdown
@@ -13,7 +15,7 @@ vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead", "BufEnter", "InsertEnter"
 		-- Skip fugitive buffers: they set their own filetype, and forcing "markdown"
 		-- first makes the markdown ftplugin's `b:undo_ftplugin` run on the ft switch,
 		-- which unmaps fugitive's buffer-local `gO` (`runtime/ftplugin/markdown.lua`).
-		if vim.api.nvim_buf_get_name(args.buf):match("^fugitive://") then
+		if T.fn.is_fugitive(args.buf) then
 			return
 		end
 

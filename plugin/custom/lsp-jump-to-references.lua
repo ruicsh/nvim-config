@@ -7,7 +7,7 @@ local augroup = vim.api.nvim_create_augroup("ruicsh/custom/lsp-jump-to-reference
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = augroup,
 	callback = function(args)
-		if vim.api.nvim_buf_get_name(args.buf):match("^fugitive://") then
+		if T.fn.is_fugitive(args.buf) then
 			return
 		end
 

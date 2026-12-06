@@ -1,12 +1,14 @@
 -- TypeScript LSP Code Actions
 
+local T = require("lib")
+
 local augroup = vim.api.nvim_create_augroup("ruicsh/filetypes/typescript", { clear = true })
 
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = augroup,
 	pattern = "*.ts,*.tsx",
 	callback = function(args)
-		if vim.api.nvim_buf_get_name(args.buf):match("^fugitive://") then
+		if T.fn.is_fugitive(args.buf) then
 			return
 		end
 
