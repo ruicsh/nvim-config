@@ -6,6 +6,7 @@ local T = require("lib")
 return {
 	"zbirenbaum/copilot.lua",
 	event = "InsertEnter",
+	cond = T.env.get_bool("AI_SUGGESTIONS_ENABLED"),
 	opts = {
 		filetypes = {
 			["."] = false,
