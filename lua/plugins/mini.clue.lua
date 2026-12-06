@@ -38,7 +38,7 @@ return {
 				{ mode = "n", keys = "z" },
 				{ mode = "x", keys = "z" },
 
-				-- Quickfix (matches `<leader>cc` for quickfix list)
+				-- Prefixes starting with `c`
 				{ mode = "n", keys = "c" },
 				{ mode = "x", keys = "c" },
 			},

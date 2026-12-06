@@ -53,7 +53,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 - [match-up](https://github.com/andymass/vim-matchup) - Matching pairs/words
 - [mini.hipatterns](https://github.com/nvim-mini/mini.hipatterns) - Highlight patterns in text
 - [package-info](https://github.com/vuki656/package-info.nvim) - Dependency versions (package.json)
-- [tailwincss-dial](https://github.com/ruicsh/tailwindcss-dial.nvim) - Toggle TailwindCSS classes
+- [tailwindcss-dial](https://github.com/ruicsh/tailwindcss-dial.nvim) - Toggle TailwindCSS classes
 - [tailwind-hover](https://github.com/ruicsh/tailwind-hover.nvim) - Tailwind CSS hover
 - [timber](https://github.com/Goose97/timber.nvim) - Insert log statements
 - [treewalker](https://github.com/aaronik/treewalker.nvim) - AST aware actions
@@ -255,7 +255,6 @@ Random features added.
 - `<leader>;` jumps
 - `<leader>u` command history
 - `<leader>p` clipboard history
-- `<leader>cc` quickfix list
 - `*`/`#` search word under cursor forward/backward
 - `g*`/`g#` search partial word forward/backward
 - `[/` search word under cursor

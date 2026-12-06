@@ -214,7 +214,7 @@ o.sessionoptions = { -- `:h 'sessionoptions'`
 }
 o.shada = { -- `:h 'shada'`
 	'"50', -- Max number of lines saved for each register.
-	"'50", -- Remember marks for the last 10 edited files.
+	"'50", -- Remember marks for the last 50 edited files.
 	"/50", -- Max number of items in the search pattern.
 	":50", -- Max number of items in the command-line history.
 	"<50", -- Max number of lines saved for each register.
