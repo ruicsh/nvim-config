@@ -118,26 +118,43 @@ local git_browse_keys = {
 	},
 }
 
--- `Snacks.gitbrowse` resolves the file from the current buffer, so file items
--- (git_status) build the URL from the item instead of switching buffers.
-local git_browse_file = function(item)
-	local file = Snacks.picker.util.path(item)
-	local cwd = item.cwd
-	if not (file and cwd) then
+-- Branch and remote of a repo, read once per `cwd` when browsing a selection.
+local git_browse_repo = function(cwd)
+	local branch = vim.fn.systemlist({ "git", "-C", cwd, "rev-parse", "--abbrev-ref", "HEAD" })[1]
+	if vim.v.shell_error ~= 0 or not branch then
 		return
 	end
 
-	local relative = item.file
-	local branch = vim.fn.systemlist({ "git", "-C", cwd, "rev-parse", "--abbrev-ref", "HEAD" })[1]
 	local remote = vim.fn.systemlist({ "git", "-C", cwd, "remote", "get-url", "origin" })[1]
-	if vim.v.shell_error ~= 0 or not (relative and branch and remote) then
+	if vim.v.shell_error ~= 0 or not remote then
+		return
+	end
+
+	return { branch = branch, remote = remote }
+end
+
+-- `Snacks.gitbrowse` resolves the file from the current buffer, so file items
+-- (git_status) build the URL from the item instead of switching buffers.
+---@param repos table<string, { branch: string, remote: string }|false>
+local git_browse_file = function(item, repos)
+	local cwd, relative = item.cwd, item.file
+	if not (cwd and relative) then
+		return
+	end
+
+	local repo = repos[cwd]
+	if repo == nil then
+		repo = git_browse_repo(cwd) or false
+		repos[cwd] = repo
+	end
+	if not repo then
 		return
 	end
 
 	local gitbrowse = require("snacks.gitbrowse")
 	local opts = Snacks.config.get("gitbrowse", { what = "file" })
-	local url = gitbrowse.get_url(gitbrowse.get_repo(remote, opts), {
-		branch = branch,
+	local url = gitbrowse.get_url(gitbrowse.get_repo(repo.remote, opts), {
+		branch = repo.branch,
 		file = relative,
 		line_start = 1,
 		line_end = 1,
@@ -151,11 +168,13 @@ local git_browse = function(picker, item)
 	if #selected == 0 and item then
 		selected = { item }
 	end
-	for _, commit in ipairs(selected) do
-		if commit.commit then
-			require("snacks").gitbrowse({ what = "commit", commit = commit.commit })
+
+	local repos = {}
+	for _, selected_item in ipairs(selected) do
+		if selected_item.commit then
+			require("snacks").gitbrowse({ what = "commit", commit = selected_item.commit })
 		else
-			git_browse_file(commit)
+			git_browse_file(selected_item, repos)
 		end
 	end
 end
