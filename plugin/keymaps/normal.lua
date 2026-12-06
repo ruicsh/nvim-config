@@ -141,7 +141,11 @@ end, { desc = "Close side panels" }) -- Close all side panels
 k("<c-w>t", function()
 	local file = vim.fn.expand("%:p")
 	require("snacks").bufdelete.delete() -- Close current buffer, keep window layout
-	vim.cmd("tabedit " .. file) -- Open the file in a new tab
+	if file ~= "" then
+		vim.cmd.tabedit({ args = { vim.fn.fnameescape(file) } }) -- Open the file in a new tab
+	else
+		vim.cmd.tabnew()
+	end
 end, { desc = "Windows: Move to new tab" })
 
 k("<leader>w", "<cmd>Wrap<cr>", { desc = "Toggle wrap" })

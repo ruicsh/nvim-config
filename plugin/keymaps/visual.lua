@@ -83,8 +83,27 @@ k("gw/", function()
 	vim.api.nvim_input("<esc>")
 end, { desc = "Search web for selection" })
 
--- Replace selection
-k("gr/", '"hy:%s/\\<<c-r>h\\>//g<left><left>', { desc = "Replace selection" })
+-- Replace selection. The selection is escaped and inserted as a very-nomagic
+-- pattern, so regex metacharacters and `/` match literally. Multi-line
+-- selections are skipped: `:s` matches within one line.
+k("gr/", function()
+	local selection = vim.fn.getregion(vim.fn.getpos("."), vim.fn.getpos("v"), { type = vim.fn.mode() })
+	if #selection > 1 then
+		vim.notify("Replace works on a single-line selection", vim.log.levels.WARN)
+		return "<esc>"
+	end
+
+	local text = selection[1] or ""
+	if text == "" then
+		return "<esc>"
+	end
+
+	-- In `\V` mode only `\` and the delimiter are special.
+	local escaped = text:gsub("\\", "\\\\"):gsub("/", "\\/")
+	vim.fn.setreg("h", escaped)
+	-- Leave visual mode before opening the command line.
+	return "<esc>:%s/\\V" .. "<c-r>h" .. "//g<left><left>"
+end, { expr = true, desc = "Replace selection" })
 --
 -- }}}
 
