@@ -1,7 +1,7 @@
 -- Session management
 -- https://github.com/rmagatti/auto-session
 
-local is_rebasing = require("lib.git").is_rebasing
+local is_rebasing = require("lib/git").is_rebasing
 
 return {
 	"rmagatti/auto-session",

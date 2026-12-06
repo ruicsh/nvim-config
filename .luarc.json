@@ -1,5 +1,6 @@
 {
   "runtime.version": "LuaJIT",
+  "runtime.path": ["lua/?.lua", "lua/?/init.lua"],
   "workspace.library": [
     "${3rd}/luv/library"
   ],
