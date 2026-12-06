@@ -367,6 +367,7 @@ loadColorSet({
 	StatusLineModePendingText = { fg = cmode.o },
 	StatusLineModeVisual = { bg = cmode.x },
 	StatusLineModeVisualText = { fg = cmode.x },
+	StatusLinePosition = { fg = c.nord3_700 },
 	StatusLineProject = { link = "StatusLine" },
 	StatusLineSeparator = { fg = c.nord3 },
 })

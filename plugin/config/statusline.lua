@@ -142,11 +142,31 @@ local function c_project()
 	return line
 end
 
+-- Show cursor progress through the file as a percentage
+local function c_position(winid)
+	local bufnr = vim.api.nvim_win_get_buf(winid)
+	if vim.api.nvim_win_get_config(winid).relative ~= "" or vim.bo[bufnr].buftype ~= "" then
+		return ""
+	end
+
+	local cursor = vim.api.nvim_win_get_cursor(winid)
+	local row = cursor[1]
+	local total = vim.api.nvim_buf_line_count(bufnr)
+	local pct = math.floor(row * 100 / math.max(total, 1) + 0.5)
+
+	return string.format("%%#StatusLinePosition#%d%%%%", pct)
+end
+
 -- Show the current filename
-local function c_filename(bufnr)
+local function c_filename(bufnr, winid)
 	bufnr = bufnr or 0
 	local hl = "%#StatusLineFilename#"
-	local line = sep() .. " " .. hl
+	local line = sep() .. " "
+	local position = c_position(winid)
+	if position ~= "" then
+		line = line .. position .. " " .. sep() .. " "
+	end
+	line = line .. hl
 	local ft = vim.bo[bufnr].filetype
 	local bt = vim.bo[bufnr].buftype
 
@@ -276,7 +296,7 @@ function _G.statusline()
 		hl,
 		c_mode(),
 		c_project(),
-		c_filename(actual_bufnr),
+		c_filename(actual_bufnr, winid),
 		c_bookmark(),
 		"%=",
 		c_git_branch(editing_bufnr),
