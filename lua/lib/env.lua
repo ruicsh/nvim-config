@@ -176,7 +176,14 @@ M.get_list = function(key)
 		return {}
 	end
 
-	return vim.split(env, ",")
+	local list = {}
+	for value in vim.gsplit(env, ",") do
+		value = vim.trim(value)
+		if value ~= "" then
+			list[#list + 1] = value
+		end
+	end
+	return list
 end
 
 M.get_bool = function(key)
