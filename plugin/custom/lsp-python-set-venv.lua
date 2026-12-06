@@ -1,10 +1,15 @@
+local T = require("lib")
+
 local augroup = vim.api.nvim_create_augroup("ruicsh/custom/lsp-python-set-venv", { clear = true })
 
 -- Cache: root_dir -> venv table
 local venv_cache = {}
 
--- Current venv state
+-- Current venv applied by this module, so it can be cleared when a buffer has none
 local current_venv = nil
+
+-- Interpreter path inside the venv
+local VENV_PYTHON = vim.fn.has("win32") == 1 and "Scripts/python.exe" or "bin/python"
 
 -- Find .venv directory by searching up from buf's path
 local function find_venv(bufnr)
@@ -34,44 +39,38 @@ local function find_venv(bufnr)
 	return venv
 end
 
--- Set venv and notify pyright
-local function set_venv(venv)
-	if current_venv and current_venv.path == venv.path then
-		return
+-- Apply `venv` to pyright and the environment. `venv` may be nil to clear the
+-- venv this module set earlier.
+local function set_venv(client, venv)
+	if venv then
+		vim.fn.setenv("VIRTUAL_ENV", venv.path)
+		current_venv = venv
+	elseif current_venv then
+		vim.uv.os_unsetenv("VIRTUAL_ENV")
+		current_venv = nil
 	end
 
-	vim.fn.setenv("VIRTUAL_ENV", venv.path)
-	current_venv = venv
+	-- Reset pythonPath when the buffer has no venv.
+	client.settings = client.settings or {}
+	client.settings.python = client.settings.python or {}
+	client.settings.python.pythonPath = venv and (venv.path .. "/" .. VENV_PYTHON) or nil
 
-	local client = vim.lsp.get_clients({ name = "pyright" })[1]
-	if not client then
-		return
-	end
-
-	local venv_python = venv.path .. "/bin/python"
-	if client.settings then
-		client.settings = vim.tbl_deep_extend("force", client.settings, { python = { pythonPath = venv_python } })
-	else
-		client.config.settings =
-			vim.tbl_deep_extend("force", client.config.settings, { python = { pythonPath = venv_python } })
-	end
-
+	-- Re-read client.settings on the server side
 	client:notify("workspace/didChangeConfiguration", { settings = nil })
 end
 
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = augroup,
 	callback = function(args)
-		if vim.api.nvim_buf_get_name(args.buf):match("^fugitive://") then
+		if T.fn.is_fugitive(args.buf) then
 			return
 		end
 
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
 		if client and client.name == "pyright" then
 			vim.schedule(function()
-				local venv = find_venv(args.buf)
-				if venv then
-					set_venv(venv)
+				if not client:is_stopped() then
+					set_venv(client, find_venv(args.buf))
 				end
 			end)
 		end
