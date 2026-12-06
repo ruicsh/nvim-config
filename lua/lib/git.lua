@@ -19,7 +19,7 @@ end
 
 -- Remote-tracking branches, newest first. Reads local refs; no network.
 ---@return string[]
-M.remote_branches = function()
+local function remote_branches()
 	local result = vim.system({
 		"git",
 		"for-each-ref",
@@ -73,7 +73,7 @@ M.pick_review_base = function(cb)
 		items[#items + 1] = { branch = default, is_default = true }
 		seen[default] = true
 	end
-	for _, branch in ipairs(M.remote_branches()) do
+	for _, branch in ipairs(remote_branches()) do
 		if not seen[branch] then
 			seen[branch] = true
 			items[#items + 1] = { branch = branch }
