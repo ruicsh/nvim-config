@@ -36,9 +36,24 @@ local function get_hl_group(ft, name)
 	return hl
 end
 
-function _G.custom_fold_text()
-	local ft = vim.bo.filetype
-	local pos = vim.v.foldstart
+-- Fold text depends only on the fold's first line and the buffer contents, so
+-- cache it per buffer tick: redraws while scrolling reuse entries instead of
+-- running the treesitter parse and highlights query again.
+local FOLD_CACHE_LIMIT = 1000
+
+local fold_cache = {}
+local fold_cache_buf
+local fold_cache_tick
+local fold_cache_size = 0
+
+local function reset_fold_cache(bufnr, tick)
+	fold_cache = {}
+	fold_cache_buf = bufnr
+	fold_cache_tick = tick
+	fold_cache_size = 0
+end
+
+local function compute_fold_text(ft, pos, foldend)
 	local line = vim.api.nvim_buf_get_lines(0, pos - 1, pos, false)[1]
 	local lang = vim.treesitter.language.get_lang(ft)
 
@@ -80,9 +95,33 @@ function _G.custom_fold_text()
 	end
 
 	-- count line being folded
-	local line_count = vim.v.foldend - vim.v.foldstart + 1
+	local line_count = foldend - pos + 1
 	local fold_info = ": " .. line_count .. " lines ------"
 	table.insert(result, { fold_info, "Folded" })
 
+	return result
+end
+
+function _G.custom_fold_text()
+	local bufnr = vim.api.nvim_get_current_buf()
+	local tick = vim.api.nvim_buf_get_changedtick(bufnr)
+	if bufnr ~= fold_cache_buf or tick ~= fold_cache_tick then
+		reset_fold_cache(bufnr, tick)
+	end
+
+	local ft = vim.bo.filetype
+	local pos, foldend = vim.v.foldstart, vim.v.foldend
+	local key = ft .. ":" .. pos .. ":" .. foldend
+	local cached = fold_cache[key]
+	if cached ~= nil then
+		return cached
+	end
+
+	local result = compute_fold_text(ft, pos, foldend)
+	if fold_cache_size >= FOLD_CACHE_LIMIT then
+		reset_fold_cache(bufnr, tick)
+	end
+	fold_cache[key] = result
+	fold_cache_size = fold_cache_size + 1
 	return result
 end
