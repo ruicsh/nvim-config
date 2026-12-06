@@ -441,7 +441,6 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>gd` diff explorer
 - `<leader>h~` diff `HEAD~{count}..HEAD`
 - `<leader>h<c-bslash>` AI review branch vs chosen base (defaults to default branch)
-- `<leader>hB` branches
 - `<leader>hH` status (fugitive)
 - `<leader>hM` review branch vs chosen base (defaults to default branch)
 - `<leader>hd` inline diff overlay (in place, vs index)
@@ -453,8 +452,8 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 - `<leader>hr` discard hunk
 - `<leader>hS` stage file
 - `<leader>hs` stage hunk
-- `<leader>hx` open file in browser
-- `<leader>hX` open commit in browser
+- `<leader>hb` open line in browser
+- `<leader>hB` open file in browser
 - `ih` hunk textobject (`dih`, `cih`, `vih`, `yih`)
 
 ### Git merge conflicts

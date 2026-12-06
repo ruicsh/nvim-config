@@ -99,24 +99,52 @@ local function item_text(item)
 	end
 end
 
--- `<a-x>` instead of the more obvious `<c-o>`, which is the tmux prefix
-local git_log_browse_keys = {
+-- `<c-g>`: `<c-o>` is the tmux prefix and `c-b`/`c-f` scroll
+local git_browse_keys = {
 	input = {
 		keys = {
-			["<a-x>"] = { "git_browse", mode = { "n", "i" } },
+			["<c-g>"] = { "git_browse", mode = { "n", "i" } },
 		},
 	},
 	list = {
 		keys = {
-			["<a-x>"] = { "git_browse", mode = { "n", "x" } },
+			["<c-g>"] = { "git_browse", mode = { "n", "x" } },
 		},
 	},
 	preview = {
 		keys = {
-			["<a-x>"] = { "git_browse", mode = "n" },
+			["<c-g>"] = { "git_browse", mode = "n" },
 		},
 	},
 }
+
+-- `Snacks.gitbrowse` resolves the file from the current buffer, so file items
+-- (git_status) build the URL from the item instead of switching buffers.
+local git_browse_file = function(item)
+	local file = Snacks.picker.util.path(item)
+	local cwd = item.cwd
+	if not (file and cwd) then
+		return
+	end
+
+	local relative = item.file
+	local branch = vim.fn.systemlist({ "git", "-C", cwd, "rev-parse", "--abbrev-ref", "HEAD" })[1]
+	local remote = vim.fn.systemlist({ "git", "-C", cwd, "remote", "get-url", "origin" })[1]
+	if vim.v.shell_error ~= 0 or not (relative and branch and remote) then
+		return
+	end
+
+	local gitbrowse = require("snacks.gitbrowse")
+	local opts = Snacks.config.get("gitbrowse", { what = "file" })
+	local url = gitbrowse.get_url(gitbrowse.get_repo(remote, opts), {
+		branch = branch,
+		file = relative,
+		line_start = 1,
+		line_end = 1,
+	}, opts)
+	opts.open = opts.open or vim.ui.open
+	opts.open(url)
+end
 
 local git_browse = function(picker, item)
 	local selected = picker:selected()
@@ -126,6 +154,8 @@ local git_browse = function(picker, item)
 	for _, commit in ipairs(selected) do
 		if commit.commit then
 			require("snacks").gitbrowse({ what = "commit", commit = commit.commit })
+		else
+			git_browse_file(commit)
 		end
 	end
 end
@@ -316,7 +346,6 @@ return {
 
 		{ "<leader>h$", snacks_picker("git_log_line"), desc = "Git: Blame line" },
 		{ "<leader>h%", snacks_picker("git_log_file"), desc = "Git: Log for file" },
-		{ "<leader>hB", snacks_picker("git_branches"), desc = "Git: Branches" },
 		{ "<leader>hh", snacks_picker("git_status"), desc = "Git: Status" },
 		{ "<leader>hl", snacks_picker("git_log"), desc = "Git: Search Log" },
 		{ "<leader>hl", git_log_range, mode = "v", desc = "Git: Range history" },
@@ -463,52 +492,19 @@ return {
 					supports_live = true,
 					title = "Files",
 				},
-				git_branches = {
-					all = true,
-					actions = {
-						diff = function(picker, item)
-							local default = T.git.default_branch()
-							if not default then
-								vim.notify("Could not determine default branch", vim.log.levels.WARN)
-								return
-							end
-							picker:close()
-							require("lazy").load({ plugins = { "codediff.nvim" } })
-							require("codediff.commands").vscode_diff({ fargs = { default, item.branch } })
-						end,
-						toggle_filter = function(picker)
-							picker.opts.all = not picker.opts.all
-							picker:refresh()
-						end,
-					},
-					format = function(item)
-						local a = Snacks.picker.util.align
-						local icon = item.current and { a("", 2), "SnacksPickerGitBranchCurrent" } or { a("", 2) }
-						local branch = { a(item.branch, 0, { truncate = false }), "SnacksPickerGitBranch" }
-						return { icon, branch }
-					end,
-					win = {
-						input = {
-							keys = {
-								["<cr>"] = { "diff", mode = { "n", "i" } },
-								["<c-a>"] = { "toggle_filter", mode = { "n", "i" } },
-							},
-						},
-					},
-				},
 				git_log = {
 					confirm = git_log_on_confirm,
 					title = "Git: Search log",
-					win = git_log_browse_keys,
+					win = git_browse_keys,
 				},
 				git_log_file = {
 					confirm = git_log_on_confirm,
 					title = "Git: Search log for file",
-					win = git_log_browse_keys,
+					win = git_browse_keys,
 				},
 				git_log_line = {
 					title = "Git: Search log for line",
-					win = git_log_browse_keys,
+					win = git_browse_keys,
 				},
 				git_status = {
 					win = {
@@ -518,6 +514,19 @@ return {
 								["<c-r>"] = false,
 								["<c-s>"] = { "git_stage", mode = { "n", "i" } },
 								["<c-x>"] = { "git_restore", mode = { "n", "i" }, nowait = true },
+								["<c-g>"] = { "git_browse", mode = { "n", "i" } },
+							},
+						},
+						list = {
+							keys = {
+								["<c-x>"] = { "git_restore", mode = { "n", "x" }, nowait = true },
+								["<c-g>"] = { "git_browse", mode = { "n", "x" } },
+							},
+						},
+						preview = {
+							keys = {
+								["<c-x>"] = { "git_restore", mode = "n", nowait = true },
+								["<c-g>"] = { "git_browse", mode = "n" },
 							},
 						},
 					},

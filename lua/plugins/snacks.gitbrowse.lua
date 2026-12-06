@@ -100,7 +100,7 @@ return {
 		},
 	},
 	keys = {
-		{ "<leader>hx", gitbrowse({ what = "file" }), desc = "Git: Open in browser", mode = { "n", "x" } },
-		{ "<leader>hX", open_commit, desc = "Git: Open commit in browser", mode = { "n", "x" } },
+		{ "<leader>hb", open_commit, desc = "Git: Open line in browser", mode = { "n", "x" } },
+		{ "<leader>hB", gitbrowse({ what = "file" }), desc = "Git: Open file in browser", mode = { "n", "x" } },
 	},
 }
