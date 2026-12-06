@@ -369,8 +369,6 @@ return {
 		{ "<leader>hl", snacks_picker("git_log"), desc = "Git: Search Log" },
 		{ "<leader>hl", git_log_range, mode = "v", desc = "Git: Range history" },
 
-		{ "<leader>cc", snacks_picker("qflist"), desc = "Quickfix List" },
-
 		-- Override default LSP keymaps with snacks.picker variants
 		{ "gO", snacks_picker("lsp_symbols"), desc = "LSP: Symbols", unique = false },
 		{ "grr", snacks_picker("lsp_references"), desc = "LSP: References", unique = false },
@@ -420,36 +418,6 @@ return {
 					vim.schedule(function()
 						cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = text })
 					end)
-				end,
-				qflist = function(picker)
-					local snacks = require("snacks")
-					snacks.picker.actions.qflist(picker)
-					vim.cmd("cclose")
-					snacks.picker.qflist()
-				end,
-				qflist_delete_item = function(picker, item)
-					if not item or not item.item then
-						return
-					end
-
-					-- Remove from picker
-					picker.finder.items = vim.tbl_filter(function(finder_item)
-						return not (
-							finder_item.item
-							and finder_item.item.bufnr == item.item.bufnr
-							and finder_item.item.lnum == item.item.lnum
-							and finder_item.item.col == item.item.col
-							and finder_item.item.text == item.item.text
-						)
-					end, picker.finder.items)
-
-					-- Update qflist using picker items
-					local new_items = vim.tbl_map(function(finder_item)
-						return finder_item.item
-					end, picker.finder.items)
-					vim.fn.setqflist({}, "r", { items = new_items })
-
-					picker.matcher:run(picker)
 				end,
 			},
 			db = { sqlite3_path = T.env.get("SNACKS_PICKER_DB_SQLITE3_PATH") },
@@ -584,15 +552,6 @@ return {
 				},
 				lsp_incoming_calls = lsp_calls,
 				lsp_outgoing_calls = lsp_calls,
-				qflist = {
-					win = {
-						input = {
-							keys = {
-								["<c-x>"] = { "qflist_delete_item", mode = { "n", "i" } },
-							},
-						},
-					},
-				},
 				registers = {
 					layout = "no_preview",
 				},
@@ -645,7 +604,6 @@ return {
 					keys = {
 						["<c-bslash>"] = { "sidekick_send", mode = { "n", "i" } },
 						["<esc>"] = { "close", mode = { "n", "i" } },
-						["<c-c>"] = { "qflist", mode = { "n", "i" } },
 						["<c-d>"] = { "close", mode = { "n", "i" } },
 					},
 				},
