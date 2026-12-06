@@ -146,17 +146,15 @@ local function new_git_status_ignored()
 	}
 end
 
+local function open_cwd()
+	require("oil").open(vim.fn.getcwd())
+end
+
 return {
 	"stevearc/oil.nvim",
 	keys = {
 		{ "-", "<cmd>Oil<cr>", desc = "Oil: Open dir" },
-		{
-			"_",
-			function()
-				require("oil").open(vim.fn.getcwd())
-			end,
-			desc = "Oil: Open cwd",
-		},
+		{ "_", open_cwd, desc = "Oil: Open cwd" },
 	},
 
 	opts = {
