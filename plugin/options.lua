@@ -141,7 +141,7 @@ o.tabstop = 2 -- Number of spaces that a <Tab> in the file counts for. `:h 'tabs
 -- }}}
 
 -- 14 folding {{{
-o.foldcolumn = "1" -- Show folding signs. `:h 'foldcolumn'`
+o.foldcolumn = "0" -- Hide folding signs (also disables snacks' fold component). `:h 'foldcolumn'`
 o.foldenable = true -- Enable folding. `:h 'foldenable'`
 o.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- Use treesitter for folding. `:h 'foldexpr'`
 o.foldlevel = 99 -- Open all folds. `:h 'foldlevel'`
