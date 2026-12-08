@@ -123,8 +123,9 @@ local function get_git_root(dir)
 	return root or nil
 end
 
--- Reverse index: dir_path -> status_code
-local function build_dir_status_index(git_status)
+-- Reverse index: dir_path -> status_code. `dirs` holds status paths git reported
+-- as directories (`?? foo/`): they are the directory itself, not a file inside it.
+local function build_dir_status_index(git_status, dirs)
 	local dir_status_index = {}
 
 	for file, status_code in pairs(git_status) do
@@ -132,7 +133,7 @@ local function build_dir_status_index(git_status)
 			if status_code:sub(1, 1) == "!" then
 				dir_status_index[file] = status_code
 			else
-				local dir = vim.fs.dirname(file)
+				local dir = dirs[file] and file or vim.fs.dirname(file)
 				-- Stop at the first directory that already has a status
 				while dir and dir ~= "" and not dir_status_index[dir] do
 					dir_status_index[dir] = status_code
@@ -201,8 +202,10 @@ local function get_git_status(bufnr, callback)
 
 	-- One run per repository, not per directory. `-z` prints `XY PATH` per entry
 	-- and renames/copies add the source path as an extra NUL field.
-	-- `core.quotepath=false` keeps non-ASCII paths readable on Windows, and
-	-- GIT_OPTIONAL_LOCKS avoids taking the index lock for a read-only command.
+	-- `--untracked-files=all` lists files inside untracked directories, so both
+	-- the directory and its contents get a status. `core.quotepath=false` keeps
+	-- non-ASCII paths readable on Windows, and GIT_OPTIONAL_LOCKS avoids taking
+	-- the index lock for a read-only command.
 	vim.system({
 		"git",
 		"-C",
@@ -213,10 +216,12 @@ local function get_git_status(bufnr, callback)
 		"--porcelain=v1",
 		"--short",
 		"--ignored",
-		"--untracked-files=normal",
+		"--untracked-files=all",
 		"-z",
 	}, { text = true, cwd = git_root, env = { GIT_OPTIONAL_LOCKS = "0" } }, function(result)
 		local status = {}
+		-- Paths git reported with a trailing slash, i.e. directories it collapsed
+		local dirs = {}
 
 		if result.code == 0 and result.stdout and result.stdout ~= "" then
 			local fields = vim.split(result.stdout, "\0", { plain = true })
@@ -224,8 +229,13 @@ local function get_git_status(bufnr, callback)
 			while i <= #fields do
 				local status_code, filepath = fields[i]:match("^(..) (.+)$")
 				if status_code then
+					local is_dir = filepath:sub(-1) == "/"
 					filepath = normalize_path(filepath)
-					status[normalize_path(vim.fs.joinpath(git_root, filepath))] = status_code
+					local path = normalize_path(vim.fs.joinpath(git_root, filepath))
+					status[path] = status_code
+					if is_dir then
+						dirs[path] = true
+					end
 					if status_code:find("[RC]") then
 						i = i + 1 -- Skip the source path of a rename/copy
 					end
@@ -234,7 +244,7 @@ local function get_git_status(bufnr, callback)
 			end
 		end
 
-		local index = build_dir_status_index(status)
+		local index = build_dir_status_index(status, dirs)
 
 		-- Cache was invalidated mid-flight (an oil write): a newer run owns the
 		-- entry, so deliver this result without caching it.
@@ -360,23 +370,27 @@ vim.api.nvim_create_autocmd("BufEnter", {
 	end,
 })
 
--- Refresh when oil buffer content changes (file operations)
-vim.api.nvim_create_autocmd("BufWritePost", {
+-- Oil rerenders after a save, replacing the buffer text, which drops every
+-- extmark this plugin set. Repaint once the rerender and the working-tree
+-- changes are both done.
+vim.api.nvim_create_autocmd("User", {
 	group = augroup,
-	pattern = "oil://*",
-	callback = function(args)
-		vim.schedule(function()
-			local dir = require("oil").get_current_dir(args.buf)
-			if dir then
-				local root = get_git_root(dir)
-				if root then
-					status_cache[root] = nil
-					-- A run started before this write must not satisfy later callers.
-					status_pending[root] = nil
-				end
+	pattern = "OilMutationComplete",
+	callback = function()
+		-- The mutation changed the working tree: no cached status is valid, and
+		-- a run already in flight would deliver pre-mutation data.
+		for root in pairs(status_cache) do
+			status_cache[root] = nil
+		end
+		for root in pairs(status_pending) do
+			status_pending[root] = nil
+		end
+
+		for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+			if vim.bo[bufnr].filetype == "oil" then
+				apply_git_highlights(bufnr)
 			end
-			apply_git_highlights(args.buf)
-		end)
+		end
 	end,
 })
 
