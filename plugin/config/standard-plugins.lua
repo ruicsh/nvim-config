@@ -4,6 +4,7 @@ local disabled_plugins = {
 	"getscript",
 	"getscriptPlugin",
 	"gzip",
+	-- Nvim 0.13: netrw is an optional package, loaded by `netrwPlugin` unless disabled.
 	"netrw",
 	"netrwPlugin",
 	"rrhelper",

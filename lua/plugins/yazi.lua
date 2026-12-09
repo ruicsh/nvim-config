@@ -16,10 +16,6 @@ return {
 			open_and_pick_window = "<c-w>p",
 		},
 	},
-	init = function()
-		vim.g.loaded_netrwPlugin = 1
-	end,
-
 	version = "*",
 	dependencies = {
 		{ "nvim-lua/plenary.nvim", lazy = true },

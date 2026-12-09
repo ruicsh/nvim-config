@@ -169,7 +169,4 @@ return {
 			return filtered
 		end
 	end,
-	init = function()
-		vim.g.netrw_nogx = 1
-	end,
 }
