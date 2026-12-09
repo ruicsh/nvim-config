@@ -384,6 +384,15 @@ return {
 		{ "<leader>nk", snacks_picker("keymaps"), desc = "Keymaps" },
 	},
 	priority = 1000, -- Ensure this is loaded before other plugins that might use snacks
+	-- Nvim 0.13 routes `:browse`, `:recover`, `:tselect` and `z=` through
+	-- `vim.ui.select`. Wire it at startup, loading snacks on first use so it
+	-- works even before the `VeryLazy` event fires.
+	init = function()
+		vim.ui.select = function(items, opts, on_choice)
+			require("lazy").load({ plugins = { "snacks.nvim" } })
+			require("snacks").picker.select(items, opts, on_choice)
+		end
+	end,
 	opts = {
 		picker = {
 			actions = {
