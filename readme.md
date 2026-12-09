@@ -349,7 +349,6 @@ Builtin Nvim 0.13 multicursor (`:h multicursor`).
 - `<leader><c-s-down>` skip to the next match without adding (`<leader><c-s-up>` for previous)
 - `<leader>mm` toggle cursor
 - `<esc>` clear cursors
-- `<c-l>` clear cursors and search highlight
 - `]C` / `[C` next / previous cursor
 - `gQ` restore previous cursors
 
