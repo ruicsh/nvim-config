@@ -480,9 +480,9 @@ loadColorSet({
 	MiniHipatternsDebugStatement = { fg = c.nord12 },
 })
 
--- multicursor.nvim
+-- multicursor (builtin, `:h hl-MCursor`)
 loadColorSet({
-	MultiCursorCursor = { fg = c.nord0, bg = c.nord4 },
+	MCursor = { fg = c.nord0, bg = c.nord4 },
 })
 
 -- other.nvim
