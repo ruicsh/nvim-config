@@ -152,6 +152,9 @@ end
 
 return {
 	"stevearc/oil.nvim",
+	-- Eager: `default_file_explorer` must register before the startup
+	-- directory buffer (`nvim .`) enters, so Oil claims it.
+	lazy = false,
 	keys = {
 		{ "-", "<cmd>Oil<cr>", desc = "Oil: Open dir" },
 		{ "_", open_cwd, desc = "Oil: Open cwd" },

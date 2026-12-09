@@ -7,6 +7,8 @@ local disabled_plugins = {
 	-- Nvim 0.13: netrw is an optional package, loaded by `netrwPlugin` unless disabled.
 	"netrw",
 	"netrwPlugin",
+	-- Nvim 0.13: builtin dir browser (`:edit <dir>`); Oil is the explorer instead.
+	"nvim_dir_plugin",
 	"rrhelper",
 	"tar",
 	"tarPlugin",
@@ -15,6 +17,8 @@ local disabled_plugins = {
 	"vimballPlugin",
 	"zip",
 	"zipPlugin",
+	-- Nvim 0.13: builtin zip browser (dir.lua extension); guard renamed from `zipPlugin`.
+	"nvim_zip_plugin",
 }
 for _, plugin in pairs(disabled_plugins) do
 	vim.g["loaded_" .. plugin] = 1
