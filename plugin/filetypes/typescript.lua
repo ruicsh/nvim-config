@@ -31,7 +31,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 		for _, mapping in ipairs(mappings) do
 			local key, action, desc = unpack(mapping)
-			vim.keymap.set("n", key, code_action(action), { desc = desc, buffer = 0 })
+			vim.keymap.set("n", key, code_action(action), { desc = desc, buf = 0 })
 		end
 	end,
 })

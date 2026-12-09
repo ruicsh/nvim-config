@@ -6,7 +6,7 @@ vim.opt_local.cursorline = true
 vim.cmd("normal ]/")
 
 local function k(mode, lhs, rhs, opts)
-	local options = vim.tbl_extend("force", { buffer = 0 }, opts or {})
+	local options = vim.tbl_extend("force", { buf = 0 }, opts or {})
 	vim.keymap.set(mode, lhs, rhs, options)
 end
 
@@ -41,7 +41,7 @@ local function open_under_cursor()
 	end
 
 	vim.b.fugitive_type = nil
-	vim.keymap.del("n", "<CR>", { buffer = buf })
+	vim.keymap.del("n", "<CR>", { buf = buf })
 	vim.fn.mapset("n", false, fugitive_cr)
 	pcall(vim.api.nvim_feedkeys, "\r", "x", false)
 
@@ -55,8 +55,8 @@ local function open_under_cursor()
 end
 
 set_open_mapping = function(buf)
-	k("n", "<CR>", open_under_cursor, { buffer = buf or 0, desc = "Open file at cursor line" })
-	k("n", "gf", open_under_cursor, { buffer = buf or 0, desc = "Open file at cursor line" })
+	k("n", "<CR>", open_under_cursor, { buf = buf or 0, desc = "Open file at cursor line" })
+	k("n", "gf", open_under_cursor, { buf = buf or 0, desc = "Open file at cursor line" })
 end
 set_open_mapping()
 

@@ -23,9 +23,9 @@ vim.api.nvim_create_autocmd("TermOpen", {
 
 		-- opencode uses <esc> to cancel actions, map it when not in a sidekick terminal
 		if vim.bo.filetype ~= "sidekick_terminal" then
-			vim.keymap.set("t", "<c-[>", [[<c-\><c-n>]], { desc = "Exit terminal mode", buffer = true })
+			vim.keymap.set("t", "<c-[>", [[<c-\><c-n>]], { desc = "Exit terminal mode", buf = 0 })
 		end
 
-		vim.keymap.set({ "n", "t" }, "<c-g>", open_refs, { buffer = true, desc = "Open file reference" })
+		vim.keymap.set({ "n", "t" }, "<c-g>", open_refs, { buf = 0, desc = "Open file reference" })
 	end,
 })

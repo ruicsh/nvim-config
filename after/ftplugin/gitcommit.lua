@@ -14,7 +14,7 @@ vim.opt_local.wrap = true -- Enable line wrapping
 vim.cmd("startinsert")
 
 local k = vim.keymap.set
-local opts = { buffer = 0 }
+local opts = { buf = 0 }
 
 local function accept_commit_message()
 	vim.cmd("%s/^\\s*//g") -- trim leading whitespace(s)

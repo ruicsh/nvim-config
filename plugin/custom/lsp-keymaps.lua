@@ -18,7 +18,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		end
 
 		local k = function(keys, func, desc)
-			vim.keymap.set("n", keys, func, { buffer = bufnr, desc = "LSP: " .. desc })
+			vim.keymap.set("n", keys, func, { buf = bufnr, desc = "LSP: " .. desc })
 		end
 
 		local methods = vim.lsp.protocol.Methods

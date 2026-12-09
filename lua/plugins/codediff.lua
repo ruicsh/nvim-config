@@ -133,7 +133,7 @@ return {
 					return
 				end
 
-				local opts = { buffer = panel_view.bufnr, nowait = true }
+				local opts = { buf = panel_view.bufnr, nowait = true }
 
 				vim.keymap.set("n", "<c-b>", function()
 					vim.api.nvim_win_call(mod_win, function()

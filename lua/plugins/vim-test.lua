@@ -76,7 +76,7 @@ local function shadow_test_keys(buf)
 		return
 	end
 	for _, key in ipairs(test_keys) do
-		vim.keymap.set("n", key[1], "<nop>", { buffer = buf })
+		vim.keymap.set("n", key[1], "<nop>", { buf = buf })
 	end
 end
 
@@ -107,9 +107,9 @@ return {
 
 				-- Bypass &shell by using the platform's standard shell directly
 				if vim.fn.has("win32") == 1 then
-					vim.fn.termopen({ "cmd.exe", "/c", cmd })
+					vim.fn.jobstart({ "cmd.exe", "/c", cmd }, { term = true })
 				else
-					vim.fn.termopen({ "/bin/sh", "-c", cmd })
+					vim.fn.jobstart({ "/bin/sh", "-c", cmd }, { term = true })
 				end
 
 				vim.cmd("stopinsert") -- Make sure we are not in insert mode

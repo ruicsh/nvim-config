@@ -90,7 +90,7 @@ return {
 			local gs = package.loaded.gitsigns
 
 			local function k(mode, lhs, rhs, desc)
-				vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
+				vim.keymap.set(mode, lhs, rhs, { buf = bufnr, silent = true, desc = desc })
 			end
 
 			-- In diff mode, defer to diff's own hunk motions.

@@ -5,7 +5,7 @@ vim.schedule(function()
 end)
 
 local k = vim.keymap.set
-local opts = { buffer = true }
+local opts = { buf = 0 }
 
 -- Better navigation.
 -- https://vim.fandom.com/wiki/Learn_to_use_help#Simplify_help_navigation

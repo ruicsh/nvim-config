@@ -15,4 +15,4 @@ vim.keymap.set("n", "q", function()
 
 	vim.api.nvim_buf_del_keymap(0, "n", "q")
 	vim.api.nvim_feedkeys("q", "m", false) -- `m`: use the global mapping
-end, { buffer = 0, desc = "Close git diff" })
+end, { buf = 0, desc = "Close git diff" })
