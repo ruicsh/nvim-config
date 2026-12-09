@@ -185,7 +185,7 @@ M.toggle_wrap = function()
 	vim.api.nvim_win_set_var(spacer, SPACER_VAR, win)
 
 	-- Cover the full panel width, which may exceed the split's half width
-	vim.api.nvim_win_set_width(spacer, M.right_panel_width() - 1)
+	vim.api.nvim_win_resize(spacer, { width = M.right_panel_width() - 1 })
 
 	vim.api.nvim_set_current_win(win)
 end

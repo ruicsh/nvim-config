@@ -16,7 +16,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			return
 		end
 
-		-- 'h vim.lsp.semantic_tokens.start()'
+		-- See `:h vim.lsp.semantic_tokens.enable()`
 		client.server_capabilities.semanticTokensProvider = nil
 	end,
 })
