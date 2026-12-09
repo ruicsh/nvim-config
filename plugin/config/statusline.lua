@@ -79,8 +79,6 @@ local function c_mode()
 		["Rvc"] = "V-REPLACE",
 		["Rvx"] = "V-REPLACE",
 		["c"] = "COMMAND",
-		["cv"] = "VIM EX",
-		["ce"] = "EX",
 		["r"] = "REPLACE",
 		["rm"] = "MORE",
 		["r?"] = "CONFIRM",
@@ -101,7 +99,7 @@ local function c_mode()
 		hl = "Visual"
 	elseif mode:find("INSERT") or mode:find("SELECT") or mode:find("S-LINE") or mode:find("S-BLOCK") then
 		hl = "Insert"
-	elseif mode:find("COMMAND") or mode:find("TERMINAL") or mode:find("EX") then
+	elseif mode:find("COMMAND") or mode:find("TERMINAL") then
 		hl = "Command"
 	end
 
