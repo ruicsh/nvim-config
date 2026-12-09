@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal Neovim config (dotfiles), not an application. There is no build, test, or lint step for the code itself. Target: **Neovim v0.12+** — `init.lua` uses `vim.loader`, `vim.keycode`, `require("vim._core.ui2")`; `plugin/options.lua` uses `vim.base64`.
+Personal Neovim config (dotfiles), not an application. There is no build, test, or lint step for the code itself. Target: **Neovim v0.13+** — `init.lua` uses `vim.loader`, `vim.keycode`, `require("vim._core.ui2")`; `plugin/options.lua` uses `vim.base64`; multicursor is builtin (`plugin/custom/multicursor.lua`).
 
 ## Structure
 

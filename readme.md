@@ -12,13 +12,13 @@ My configuration for [Neovim](https://neovim.io/), mostly for frontend developme
 - **Search** - fuzzy find anything, files, git changed, last buffers
 - **UI** - files and directory explorer, notifications, command palette
 
-<sub>Works on Neovim v0.12+</sub>
+<sub>Works on Neovim v0.13+</sub>
 
 ## Setup
 
 ### Prerequisites
 
-- [Neovim](https://neovim.io/) v0.12+
+- [Neovim](https://neovim.io/) v0.13+
 - [Git](https://git-scm.com/)
 - A [Nerd Font](https://www.nerdfonts.com/) in your terminal ([JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads) recommended)
 
@@ -42,7 +42,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ## Plugins
 
-<sub>60 plugins</sub>
+<sub>59 plugins</sub>
 
 ### Code
 
@@ -72,7 +72,6 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 - [mini.bracketed](https://github.com/nvim-mini/mini.bracketed) - Navigation with square brackets
 - [mini.move](https://github.com/nvim-mini/mini.move) - Move lines/selection
 - [mini.surround](https://github.com/nvim-mini/mini.surround) - Surround action
-- [multicursor](https://github.com/jake-stewart/multicursor.nvim) - Multiple cursors
 - [readline](https://github.com/assistcontrol/readline.nvim) - Insert/Command mode motions
 - [sort](https://github.com/sQVe/sort.nvim) - Sort action
 - [spider](https://github.com/chrisgrieser/nvim-spider) - Move by subwords
@@ -261,6 +260,7 @@ Random features added.
 - `gw/` web search current word / selection
 - `<c-w>/` search first occurence in new window
 - `n`/`N` next/previous result
+- `:tselect`, `z=`, `:browse`, `:recover` use snacks.picker (`vim.ui.select`, Nvim 0.13)
 
 ### Editing
 
@@ -341,13 +341,17 @@ Also available as `<leader>g~{char}` (LSP rename) and `g~o{char}` (operator).
 
 ### MultiCursor
 
-- `<s-down>` add cursor below (`<s-up>` for above)
-- `<leader><s-down>` skip cursor below (`<leader><s-up>` for above)
-- `<c-s-down>` add cursor to next match (`<c-s-up>` for previous)
-- `<leader><c-s-down>` skip cursor next match (`<leader><c-s-up>` for previous)
+Builtin Nvim 0.13 multicursor (`:h multicursor`).
+
+- `<s-down>` add cursor below, repeat to keep walking down (`<s-up>` for above)
+- `<leader><s-down>` skip a line below, repeat to keep skipping (`<leader><s-up>` for above)
+- `<c-s-down>` add cursor to next match, repeat to keep walking (`<c-s-up>` for previous)
+- `<leader><c-s-down>` skip to the next match without adding (`<leader><c-s-up>` for previous)
 - `<leader>mm` toggle cursor
-- `<leader>x` delete cursor
 - `<esc>` clear cursors
+- `<c-l>` clear cursors and search highlight
+- `]C` / `[C` next / previous cursor
+- `gQ` restore previous cursors
 
 ### Completion
 
