@@ -12,6 +12,7 @@ return {
 		{ "<localleader>d", "<cmd>Revoir delete<cr>", desc = "Revoir: Delete comment" },
 		{ "<localleader>l", "<cmd>Revoir list<cr>", desc = "Revoir: List comments" },
 		{ "<localleader>s", "<cmd>Revoir send<cr>", desc = "Revoir: Send comments" },
+		{ "<localleader>S", "<cmd>Revoir preview<cr>", desc = "Preview comments" },
 		{ "<localleader>q", "<cmd>Revoir close<cr>", desc = "Revoir: Close review" },
 	},
 	opts = {
