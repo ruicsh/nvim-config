@@ -71,8 +71,11 @@ end
 local status_cache = state.status_cache
 local STATUS_TTL = 5000
 
--- `git status` runs in flight per repository.
-local status_pending = state.pending
+-- One vim.async task per repository for the run in flight. Tasks are detached
+-- so they outlive the caller that started them; several waiters can await the
+-- same task, and closing it on mutation stops the git process.
+local status_tasks = state.tasks or {}
+state.tasks = status_tasks
 
 -- Repository root per directory, since `vim.fs.root` stats every parent.
 local root_cache = state.roots
@@ -171,42 +174,16 @@ local function status_equals(a, b)
 	return a_count == b_count
 end
 
--- Get git status for the repository containing the current Oil directory
-local function get_git_status(bufnr, callback)
-	local oil = require("oil")
-	local current_dir = oil.get_current_dir(bufnr)
-	current_dir = current_dir and normalize_path(current_dir)
-	local git_root = current_dir and get_git_root(current_dir)
-
-	if not git_root then
-		callback({}, {})
-		return
-	end
-
-	local cached = status_cache[git_root]
-	if cached and vim.uv.now() - cached.at < STATUS_TTL then
-		callback(cached.status, cached.index)
-		return
-	end
-
-	-- OilEnter and BufEnter both fire on open, so a cold-cache miss is normal.
-	-- Join the run in flight instead of spawning a second `git status`.
-	local pending = status_pending[git_root]
-	if pending then
-		pending.waiters[#pending.waiters + 1] = callback
-		return
-	end
-
-	local entry = { waiters = { callback } }
-	status_pending[git_root] = entry
-
-	-- One run per repository, not per directory. `-z` prints `XY PATH` per entry
-	-- and renames/copies add the source path as an extra NUL field.
-	-- `--untracked-files=all` lists files inside untracked directories, so both
-	-- the directory and its contents get a status. `core.quotepath=false` keeps
-	-- non-ASCII paths readable on Windows, and GIT_OPTIONAL_LOCKS avoids taking
-	-- the index lock for a read-only command.
-	vim.system({
+-- One run per repository, not per directory. `-z` prints `XY PATH` per entry
+-- and renames/copies add the source path as an extra NUL field.
+-- `--untracked-files=all` lists files inside untracked directories, so both
+-- the directory and its contents get a status. `core.quotepath=false` keeps
+-- non-ASCII paths readable on Windows, and GIT_OPTIONAL_LOCKS avoids taking
+-- the index lock for a read-only command.
+-- Awaiting vim.system resumes in a fast event context, so `sleep(0)` returns
+-- through the schedule hook before any further work. `:h lua-async`
+local function run_git_status(git_root)
+	local result = vim.async.await(3, vim.system, {
 		"git",
 		"-C",
 		git_root,
@@ -218,48 +195,91 @@ local function get_git_status(bufnr, callback)
 		"--ignored",
 		"--untracked-files=all",
 		"-z",
-	}, { text = true, cwd = git_root, env = { GIT_OPTIONAL_LOCKS = "0" } }, function(result)
-		local status = {}
-		-- Paths git reported with a trailing slash, i.e. directories it collapsed
-		local dirs = {}
+	}, { text = true, cwd = git_root, env = { GIT_OPTIONAL_LOCKS = "0" } })
+	vim.async.sleep(0)
 
-		if result.code == 0 and result.stdout and result.stdout ~= "" then
-			local fields = vim.split(result.stdout, "\0", { plain = true })
-			local i = 1
-			while i <= #fields do
-				local status_code, filepath = fields[i]:match("^(..) (.+)$")
-				if status_code then
-					local is_dir = filepath:sub(-1) == "/"
-					filepath = normalize_path(filepath)
-					local path = normalize_path(vim.fs.joinpath(git_root, filepath))
-					status[path] = status_code
-					if is_dir then
-						dirs[path] = true
-					end
-					if status_code:find("[RC]") then
-						i = i + 1 -- Skip the source path of a rename/copy
-					end
+	local status = {}
+	-- Paths git reported with a trailing slash, i.e. directories it collapsed
+	local dirs = {}
+
+	if result.code == 0 and result.stdout and result.stdout ~= "" then
+		local fields = vim.split(result.stdout, "\0", { plain = true })
+		local i = 1
+		while i <= #fields do
+			local status_code, filepath = fields[i]:match("^(..) (.+)$")
+			if status_code then
+				local is_dir = filepath:sub(-1) == "/"
+				filepath = normalize_path(filepath)
+				local path = normalize_path(vim.fs.joinpath(git_root, filepath))
+				status[path] = status_code
+				if is_dir then
+					dirs[path] = true
 				end
-				i = i + 1
+				if status_code:find("[RC]") then
+					i = i + 1 -- Skip the source path of a rename/copy
+				end
 			end
+			i = i + 1
 		end
+	end
 
-		local index = build_dir_status_index(status, dirs)
-
-		-- Cache was invalidated mid-flight (an oil write): a newer run owns the
-		-- entry, so deliver this result without caching it.
-		if status_pending[git_root] == entry then
-			status_pending[git_root] = nil
-			status_cache[git_root] = { at = vim.uv.now(), status = status, index = index }
-			trim_cache(status_cache, STATUS_CACHE_LIMIT, function(entry)
-				return entry.at
-			end)
-		end
-
-		for _, waiter in ipairs(entry.waiters) do
-			waiter(status, index)
-		end
+	local index = build_dir_status_index(status, dirs)
+	status_cache[git_root] = { at = vim.uv.now(), status = status, index = index }
+	trim_cache(status_cache, STATUS_CACHE_LIMIT, function(entry)
+		return entry.at
 	end)
+	return status, index
+end
+
+-- Get git status for the repository containing the current Oil directory.
+-- Async: must be called inside a vim.async task. Joins the run in flight.
+---@async
+---@param bufnr integer
+---@return table<string,string> status
+---@return table<string,boolean> dir_status_index
+local function get_git_status(bufnr)
+	local oil = require("oil")
+	local current_dir = oil.get_current_dir(bufnr)
+	current_dir = current_dir and normalize_path(current_dir)
+	local git_root = current_dir and get_git_root(current_dir)
+
+	if not git_root then
+		return {}, {}
+	end
+
+	local cached = status_cache[git_root]
+	if cached and vim.uv.now() - cached.at < STATUS_TTL then
+		return cached.status, cached.index
+	end
+
+	-- OilEnter and BufEnter both fire on open, so a cold-cache miss is normal.
+	-- Join the run in flight instead of spawning a second `git status`.
+	local task = status_tasks[git_root]
+	if not task then
+		task = vim.async
+			.run(function()
+				return run_git_status(git_root)
+			end)
+			:detach()
+		status_tasks[git_root] = task
+		task:on_complete(function()
+			if status_tasks[git_root] == task then
+				status_tasks[git_root] = nil
+			end
+		end)
+	end
+
+	-- pawait returns `ok` followed by the task's results; a closed task
+	-- resumes its waiters in a fast context, so `sleep(0)` comes first.
+	local results = { vim.async.pawait(task) }
+	local ok = table.remove(results, 1)
+	vim.async.sleep(0)
+	if not ok then
+		-- A mutation closed the task, or the run failed. The mutation handler
+		-- clears the cache and starts new runs, so old results are not used.
+		return {}, {}
+	end
+	return results[1], results[2]
 end
 
 -- Latest apply request per buffer. A slower, superseded run must not paint.
@@ -286,61 +306,62 @@ local function apply_git_highlights(bufnr)
 	local gen = (generation[bufnr] or 0) + 1
 	generation[bufnr] = gen
 
-	get_git_status(bufnr, function(git_status, dir_status_index)
-		vim.schedule(function()
-			-- Scheduled: no nvim API calls from an async callback
-			if generation[bufnr] ~= gen then
-				return
-			end
+	vim.async.run(function()
+		local git_status, dir_status_index = get_git_status(bufnr)
+		vim.async.sleep(0) -- Painting uses nvim APIs: leave the fast context.
 
-			if not vim.api.nvim_buf_is_valid(bufnr) then
-				return
-			end
+		-- A slower, superseded run must not paint.
+		if generation[bufnr] ~= gen then
+			return
+		end
 
-			local tick = vim.api.nvim_buf_get_changedtick(bufnr)
-			local previous = painted[bufnr]
-			if previous and previous.tick == tick and status_equals(previous.status, git_status) then
-				return
-			end
+		if not vim.api.nvim_buf_is_valid(bufnr) then
+			return
+		end
 
-			local oil = require("oil")
-			local current_dir = oil.get_current_dir(bufnr)
-			if not current_dir then
-				return
-			end
+		local tick = vim.api.nvim_buf_get_changedtick(bufnr)
+		local previous = painted[bufnr]
+		if previous and previous.tick == tick and status_equals(previous.status, git_status) then
+			return
+		end
 
-			clear_highlights(bufnr)
+		local oil = require("oil")
+		local current_dir = oil.get_current_dir(bufnr)
+		if not current_dir then
+			return
+		end
 
-			if not vim.tbl_isempty(git_status) then
-				local line_count = vim.api.nvim_buf_line_count(bufnr)
+		clear_highlights(bufnr)
 
-				for linenr = 1, line_count do
-					local entry = oil.get_entry_on_line(bufnr, linenr)
-					if entry then
-						local path = normalize_path(vim.fs.joinpath(current_dir, entry.name))
+		if not vim.tbl_isempty(git_status) then
+			local line_count = vim.api.nvim_buf_line_count(bufnr)
 
-						-- Determine status code for the entry
-						local status_code = nil
-						if entry.type == "directory" then
-							status_code = dir_status_index[path]
-						elseif entry.type == "file" then
-							status_code = git_status[path]
-						end
+			for linenr = 1, line_count do
+				local entry = oil.get_entry_on_line(bufnr, linenr)
+				if entry then
+					local path = normalize_path(vim.fs.joinpath(current_dir, entry.name))
 
-						-- Apply highlights based on status code
-						local opts = get_extmark_opts(status_code)
-						if opts then
-							vim.api.nvim_buf_set_extmark(bufnr, ns, linenr - 1, 0, opts)
-						end
+					-- Determine status code for the entry
+					local status_code = nil
+					if entry.type == "directory" then
+						status_code = dir_status_index[path]
+					elseif entry.type == "file" then
+						status_code = git_status[path]
+					end
+
+					-- Apply highlights based on status code
+					local opts = get_extmark_opts(status_code)
+					if opts then
+						vim.api.nvim_buf_set_extmark(bufnr, ns, linenr - 1, 0, opts)
 					end
 				end
 			end
+		end
 
-			painted[bufnr] = {
-				status = git_status,
-				tick = tick,
-			}
-		end)
+		painted[bufnr] = {
+			status = git_status,
+			tick = tick,
+		}
 	end)
 end
 
@@ -378,12 +399,20 @@ vim.api.nvim_create_autocmd("User", {
 	pattern = "OilMutationComplete",
 	callback = function()
 		-- The mutation changed the working tree: no cached status is valid, and
-		-- a run already in flight would deliver pre-mutation data.
+		-- a run already in flight would deliver pre-mutation data. Closing the
+		-- tasks also stops their git processes.
 		for root in pairs(status_cache) do
 			status_cache[root] = nil
 		end
-		for root in pairs(status_pending) do
-			status_pending[root] = nil
+		local in_flight = {}
+		for _, task in pairs(status_tasks) do
+			in_flight[#in_flight + 1] = task
+		end
+		for _, task in ipairs(in_flight) do
+			task:close()
+		end
+		for root in pairs(status_tasks) do
+			status_tasks[root] = nil
 		end
 
 		for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
