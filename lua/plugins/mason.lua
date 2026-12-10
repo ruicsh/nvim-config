@@ -10,11 +10,11 @@ local PACKAGES = {
 	"cssls",
 	"cssmodules_ls",
 	"dockerls",
+	"emmylua_ls",
 	"eslint",
 	"harper_ls",
 	"html",
 	"jsonls",
-	"lua_ls",
 	"pyright",
 	"tailwindcss",
 	"ts_query_ls",
@@ -56,7 +56,7 @@ return {
 		cond = not os.getenv("NVIM_GIT_DIFF"),
 		opts = function()
 			return {
-				-- Servers listed in LSP_DISABLED_SERVERS are installed but not started
+				-- Servers listed in LSP_DISABLED_SERVERS are installed but not started.
 				automatic_enable = {
 					exclude = T.env.get_list("LSP_DISABLED_SERVERS"),
 				},

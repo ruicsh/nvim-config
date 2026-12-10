@@ -49,12 +49,38 @@ local function harper_ls_opts()
 	}
 end
 
+-- EmmyLua (Lua, with Neovim runtime types)
+local function emmylua_ls_opts()
+	return {
+		on_init = function(client)
+			-- If the workspace has its own emmylua_ls/lua_ls config file, defer to it.
+			if client.workspace_folders then
+				local path = client.workspace_folders[1].name
+				if
+					path ~= vim.fn.stdpath("config")
+					and (vim.uv.fs_stat(path .. "/.emmyrc.json") or vim.uv.fs_stat(path .. "/.luarc.json"))
+				then
+					client.config.settings = {}
+				end
+			end
+		end,
+		settings = {
+			emmylua = {
+				runtime = { version = "LuaJIT" },
+				diagnostics = { globals = { "vim" } },
+				workspace = { library = { vim.env.VIMRUNTIME } },
+			},
+		},
+	}
+end
+
 return {
 	"neovim/nvim-lspconfig",
 	cond = not os.getenv("NVIM_GIT_DIFF"),
 	opts = function()
 		return {
 			servers = {
+				emmylua_ls = emmylua_ls_opts(),
 				harper_ls = harper_ls_opts(),
 				tailwindcss = tailwindcss_opts(),
 			},
