@@ -169,7 +169,7 @@ return {
 				diff_put = false,
 				stage_hunk = "<leader>hs",
 				unstage_hunk = "<leader>hu",
-				discard_hunk = "<leader>hd",
+				discard_hunk = "<leader>hx",
 				toggle_stage = false,
 			},
 			explorer = {

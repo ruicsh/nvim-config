@@ -450,7 +450,7 @@ Builtin Nvim 0.13 multicursor (`:h multicursor`).
 - `<leader>h%` log for file
 - `<leader>h$` blame line
 - `<leader>hR` discard file
-- `<leader>hr` discard hunk
+- `<leader>hx` discard hunk
 - `<leader>hS` stage file
 - `<leader>hs` stage hunk
 - `<leader>hb` open line in browser
