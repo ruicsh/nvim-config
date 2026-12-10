@@ -16,11 +16,13 @@ local counter = 0
 
 return {
 	"Goose97/timber.nvim",
+	-- Eager: opts.keymaps register only in setup(), so a keys-only spec would need every lhs duplicated as a lazy trigger.
+	lazy = false,
 	keys = function()
 		local function insert_time_log(position)
 			return function()
 				local template = position == "surround" and "default" or "time"
-				local templates = position == "surround" and { before = "time", after = "time" } or {}
+				local templates = position == "surround" and { before = "time", after = "time" } or nil
 
 				require("timber.actions").insert_log({
 					template = template,
