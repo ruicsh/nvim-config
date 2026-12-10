@@ -111,7 +111,7 @@ loadColorSet({
 	PmenuThumb = { bg = c.nord3_500 },
 	Question = { fg = c.nord14 },
 	QuickFixLine = {},
-	ReplacelMode = { fg = c.nord11, bg = "NONE", style = "reverse" },
+	ReplaceMode = { fg = c.nord11, bg = "NONE", style = "reverse" },
 	Search = { bg = c.nord2 },
 	SignColumn = { fg = c.nord4, bg = "NONE" },
 	Special = { fg = c.nord7 },
