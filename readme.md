@@ -42,7 +42,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ## Plugins
 
-<sub>57 plugins</sub>
+<sub>56 plugins</sub>
 
 ### Code
 
@@ -107,7 +107,6 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 - [oil](https://github.com/stevearc/oil.nvim) - Files explorer
 - [other](https://github.com/rgroli/other.nvim) - Open alternative files
 - [snacks.picker](https://github.com/folke/snacks.nvim/blob/main/docs/picker.md) - Pickers
-- [yazi](https://github.com/mikavilpas/yazi.nvim) - Explorer
 
 ### LSP/Syntax/Tools
 
@@ -185,8 +184,6 @@ Random features added.
 - `<c-w>s` open in horizontal split
 - `<c-w>t` open in new tab
 - `<c-w>v` open in vertical split
-- `<leader>-` open Yazi at current file
-- `<leader>_` open Yazi at current working directory
 - `<leader>.` last picker
 - `<leader><space>` files & buffers
 
