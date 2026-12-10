@@ -16,15 +16,6 @@ end
 
 local GIT_IGNORED_ARGS = { "git", "ls-files", "--ignored", "--exclude-standard", "--others", "--directory" }
 
-local function git_ignored(cwd, on_exit)
-	return vim.system(GIT_IGNORED_ARGS, {
-		cwd = cwd,
-		text = true,
-		-- Read-only: don't refresh or lock the index
-		env = { GIT_OPTIONAL_LOCKS = "0" },
-	}, on_exit)
-end
-
 -- Re-entering a directory re-renders it, and every fetch spawns a process.
 local IGNORED_TTL = 5000
 
@@ -51,8 +42,7 @@ end
 local function new_git_status_ignored()
 	local roots = {} -- dir -> repo root
 	local ignored = {} -- repo root -> { at, paths } relative to that root
-	local loading = {} -- repo root -> request in flight
-	local again = {} -- repo root -> refetch asked for while in flight
+	local tasks = {} -- repo root -> vim.async task for the run in flight
 
 	local function root_of(dir)
 		if #dir > 1 then
@@ -83,7 +73,11 @@ local function new_git_status_ignored()
 	end
 
 	-- Load the listing in the background, then re-render oil if it changed.
-	-- `force` skips the TTL after a file operation.
+	-- `force` skips the TTL after a file operation. The fetch runs as a
+	-- detached vim.async task per repository: a forced revalidate closes the
+	-- run in flight (stopping its git process) instead of queuing a refetch.
+	-- Awaiting vim.system resumes in a fast event context, so `sleep(0)`
+	-- returns through the schedule hook before any nvim API calls.
 	local function revalidate(dir, force)
 		local root = root_of(dir)
 		local cached = ignored[root]
@@ -91,44 +85,51 @@ local function new_git_status_ignored()
 			return
 		end
 
-		if loading[root] then
-			-- The run in flight started before the write, so its result is stale
+		local task = tasks[root]
+		if task then
 			if force then
-				again[root] = true
+				task:close()
+			else
+				return
 			end
-			return
 		end
 
-		loading[root] = true
+		task = vim.async
+			.run(function()
+				local proc = vim.async.await(3, vim.system, GIT_IGNORED_ARGS, {
+					cwd = root,
+					text = true,
+					-- Read-only: don't refresh or lock the index
+					env = { GIT_OPTIONAL_LOCKS = "0" },
+				})
+				vim.async.sleep(0)
 
-		git_ignored(root, function(proc)
-			loading[root] = nil
-			local paths = parse_output(proc)
-			local previous = cached and cached.paths
-			ignored[root] = { at = vim.uv.now(), paths = paths }
+				local paths = parse_output(proc)
+				local previous = ignored[root] and ignored[root].paths
+				ignored[root] = { at = vim.uv.now(), paths = paths }
 
-			-- A reload re-scans the directory and puts the cursor back on line 1,
-			-- so only pay for one when the ignored set actually changed.
-			local changed
-			if previous then
-				changed = not same_paths(previous, paths)
-			else
-				changed = next(paths) ~= nil
-			end
+				-- A reload re-scans the directory and puts the cursor back on line 1,
+				-- so only pay for one when the ignored set actually changed.
+				local changed
+				if previous then
+					changed = not same_paths(previous, paths)
+				else
+					changed = next(paths) ~= nil
+				end
 
-			if changed then
-				vim.schedule(function()
+				if changed then
 					local bufnr = vim.api.nvim_get_current_buf()
 					local current = require("oil").get_current_dir(bufnr)
 					if current and root_of(current) == root and not vim.bo[bufnr].modified then
 						vim.cmd.edit({ bang = true })
 					end
-				end)
-			end
-
-			if again[root] then
-				again[root] = nil
-				revalidate(dir, true)
+				end
+			end)
+			:detach()
+		tasks[root] = task
+		task:on_complete(function()
+			if tasks[root] == task then
+				tasks[root] = nil
 			end
 		end)
 	end
