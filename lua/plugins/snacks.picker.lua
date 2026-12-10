@@ -279,13 +279,20 @@ local diff_or_file = function(ctx)
 	return require("snacks.picker.preview").file(ctx)
 end
 
+-- Runs inside a vim.async task: `await(3, vim.system, ...)` suspends until
+-- fd exits instead of blocking the UI on `proc:wait()`. Cancellation stops
+-- the process (SystemObj is Closable). `:h lua-async`, `:h SystemObj:close()`
+-- Await resumes in a fast event context (E5560 on nvim API calls); the
+-- `sleep(0)` returns through the schedule hook, so the rest runs normally.
 local function get_dirs(cwd)
 	if vim.fn.executable("fd") == 1 then
-		local proc = vim.system(
-			{ "fd", "--type", "directory", "--hidden", "--no-ignore-vcs", "--exclude", ".git", cwd },
+		local result = vim.async.await(
+			3,
+			vim.system,
+			{ "fd", "--type", "directory", "--hidden", "--no-ignore-vcs", "--exclude", ".git", ".", cwd },
 			{ text = true }
 		)
-		local result = proc:wait()
+		vim.async.sleep(0)
 		if result.code == 0 then
 			local dirs = {}
 			for line in vim.gsplit(result.stdout, "\n", { trimempty = true }) do
@@ -306,45 +313,48 @@ end
 local grep_directory = function()
 	local snacks = require("snacks")
 	local cwd = vim.fn.getcwd()
-	local dirs = get_dirs(cwd)
 
-	if #dirs == 0 then
-		vim.notify("No directories found", vim.log.levels.WARN)
-		return
-	end
+	vim.async.run(function()
+		local dirs = get_dirs(cwd)
 
-	local items = {}
-	for i, item in ipairs(dirs) do
-		table.insert(items, { idx = i, file = item, text = item })
-	end
+		if #dirs == 0 then
+			vim.notify("No directories found", vim.log.levels.WARN)
+			return
+		end
 
-	snacks.picker({
-		confirm = function(picker, item)
-			picker:close()
-			-- fff scopes a search to a path with a trailing-slash constraint
-			local rel = vim.fs.relpath(cwd, item.file) or ""
-			if rel == "." then
-				rel = ""
-			end
-			T.fff.live_grep({
-				search = rel ~= "" and (rel .. "/") or nil,
-				title = rel ~= "" and ("Grep: " .. rel) or nil,
-			})
-		end,
-		items = items,
-		format = function(item, _)
-			local a = Snacks.picker.util.align
-			local icon, icon_hl = Snacks.util.icon(item.file.ft, "directory")
-			local path = item.file:gsub("^" .. vim.pesc(cwd) .. "/", "")
-			return {
-				{ a(icon, 3), icon_hl },
-				{ " " },
-				{ a(path, 20), "Directory" },
-			}
-		end,
-		layout = { preview = false, preset = "vertical" },
-		title = "Grep in directory",
-	})
+		local items = {}
+		for i, item in ipairs(dirs) do
+			table.insert(items, { idx = i, file = item, text = item })
+		end
+
+		snacks.picker({
+			confirm = function(picker, item)
+				picker:close()
+				-- fff scopes a search to a path with a trailing-slash constraint
+				local rel = vim.fs.relpath(cwd, item.file) or ""
+				if rel == "." then
+					rel = ""
+				end
+				T.fff.live_grep({
+					search = rel ~= "" and (rel .. "/") or nil,
+					title = rel ~= "" and ("Grep: " .. rel) or nil,
+				})
+			end,
+			items = items,
+			format = function(item, _)
+				local a = Snacks.picker.util.align
+				local icon, icon_hl = Snacks.util.icon(item.file.ft, "directory")
+				local path = item.file:gsub("^" .. vim.pesc(cwd) .. "/", "")
+				return {
+					{ a(icon, 3), icon_hl },
+					{ " " },
+					{ a(path, 20), "Directory" },
+				}
+			end,
+			layout = { preview = false, preset = "vertical" },
+			title = "Grep in directory",
+		})
+	end)
 end
 
 return {
