@@ -79,7 +79,10 @@ k("gw/", function()
 	local query = vim.trim(table.concat(selection, " "))
 	local encoded = T.fn.urlencode(query)
 	local url = ("https://google.com/search?q=%s"):format(encoded)
-	vim.cmd("Browse " .. url)
+	local _, err = vim.ui.open(url)
+	if err then
+		vim.notify(err, vim.log.levels.ERROR)
+	end
 	vim.api.nvim_input("<esc>")
 end, { desc = "Search web for selection" })
 

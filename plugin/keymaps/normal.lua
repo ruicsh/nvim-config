@@ -84,7 +84,10 @@ k("gw/", function()
 	local query = vim.fn.expand("<cword>")
 	local encoded = T.fn.urlencode(query)
 	local url = ("https://google.com/search?q=%s"):format(encoded)
-	vim.cmd("Browse " .. url)
+	local _, err = vim.ui.open(url)
+	if err then
+		vim.notify(err, vim.log.levels.ERROR)
+	end
 end, { desc = "Search web for word under cursor" })
 
 -- Replace current word under cursor
