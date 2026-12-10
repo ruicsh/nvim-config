@@ -351,7 +351,6 @@ local cmode = {
 
 -- statusline
 loadColorSet({
-	StatusLineBookmark = { fg = c.nord8 },
 	StatusLineFileChanged = { fg = c.nord13 },
 	StatusLineFilename = { fg = c.nord4 },
 	StatusLineFilePath = { fg = c.nord3_700 },

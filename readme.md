@@ -42,7 +42,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ## Plugins
 
-<sub>59 plugins</sub>
+<sub>58 plugins</sub>
 
 ### Code
 
@@ -103,7 +103,6 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 - [fff](https://github.com/dmtrKovalenko/fff.nvim) - Search index (Snacks picker backend)
 - [flash](https://github.com/folke/flash.nvim) - Jump with labels
-- [grapple](https://github.com/cbochs/grapple.nvim) - File bookmarks
 - [gx](https://github.com/chrishrb/gx.nvim) - Open links/files
 - [hlslens](https://github.com/kevinhwang91/nvim-hlslens) - Browse search results
 - [oil](https://github.com/stevearc/oil.nvim) - Files explorer
@@ -197,12 +196,6 @@ Random features added.
 - `<bs>` switch to last
 - `q` close
 - `<leader>,` list
-
-### Bookmarks
-
-- `\{a,s,d,f,g}` jump to
-- `\\{a,s,d,f,g}` save to
-- `<leader>\` list
 
 ### Alternate buffer
 

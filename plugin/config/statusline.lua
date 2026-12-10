@@ -207,21 +207,6 @@ local function c_filename(bufnr, winid)
 	return line .. " %#StatusLineFileChanged#%m"
 end
 
--- Show bookmark (using 'grapple' plugin)
-local function c_bookmark()
-	local ok, grapple = pcall(require, "grapple")
-	if not ok then
-		return ""
-	end
-	local index = grapple.name_or_index()
-	if not index then
-		return ""
-	end
-
-	local hl = "%#StatusLineBookmark#"
-	return sep() .. " " .. hl .. "󰛢 " .. index
-end
-
 -- Show the current git branch
 local function c_git_branch(bufnr)
 	local head = T.fn.get_buf_var("gitsigns_head", bufnr)
@@ -295,7 +280,6 @@ function _G.statusline()
 		c_mode(),
 		c_project(),
 		c_filename(actual_bufnr, winid),
-		c_bookmark(),
 		"%=",
 		c_git_branch(editing_bufnr),
 		c_tabs(),
