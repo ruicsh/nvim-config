@@ -329,16 +329,23 @@ local grep_directory = function()
 
 		snacks.picker({
 			confirm = function(picker, item)
-				picker:close()
-				-- fff scopes a search to a path with a trailing-slash constraint
+				-- Scope stays out of the prompt: the grep finder prepends the
+				-- directory as an fff trailing-slash constraint to the typed
+				-- pattern, so the picker opens empty for the pattern itself
 				local rel = vim.fs.relpath(cwd, item.file) or ""
 				if rel == "." then
 					rel = ""
 				end
+				-- Open the grep picker before closing this one: `close()`
+				-- stopinserts (its deferred layout teardown re-invokes it),
+				-- which would cancel the new picker's input insert mode.
+				-- With the grep input current, that stopinsert no-ops on
+				-- its prompt-buffer guard and insert mode survives.
 				T.fff.live_grep({
-					search = rel ~= "" and (rel .. "/") or nil,
+					dir = rel ~= "" and rel or nil,
 					title = rel ~= "" and ("Grep: " .. rel) or nil,
 				})
+				picker:close()
 			end,
 			items = items,
 			format = function(item, _)

@@ -240,6 +240,14 @@ function M.grep_finder(opts, ctx)
 		return {}
 	end
 
+	-- Directory grep: prepend the scope as an fff trailing-slash constraint
+	-- token, separated from the pattern by a space. Never seed it into the
+	-- picker prompt instead: typed text would glue onto the path token and
+	-- fff would read the whole token as search text, with no scoping.
+	if opts.grep_dir and opts.grep_dir ~= "" then
+		query = opts.grep_dir .. "/ " .. query
+	end
+
 	local result = require("fff").content_search(with_grep_excludes(query), {
 		mode = opts.grep_mode or "regex",
 		page_size = opts.limit_live or GREP_LIMIT,
@@ -256,6 +264,7 @@ end
 function M.live_grep(opts)
 	opts = opts or {}
 	require("snacks").picker.pick("grep", {
+		grep_dir = opts.dir,
 		grep_mode = opts.mode,
 		search = opts.search,
 		title = opts.title,
