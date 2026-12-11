@@ -10,7 +10,7 @@ local ns = vim.api.nvim_create_namespace("nvim.multicursor")
 
 ---@return integer 0-indexed cursor row
 local function cursor_row()
-	return vim.api.nvim_win_get_cursor(0)[1] - 1
+	return math.floor(vim.api.nvim_win_get_cursor(0)[1] - 1)
 end
 
 ---@return integer 0-indexed cursor column
@@ -83,7 +83,7 @@ local function step_row(direction)
 		local rows, primary = cursor_rows(), cursor_row()
 		anchor = direction > 0 and math.max(primary, rows[#rows] or primary) or math.min(primary, rows[1] or primary)
 	end
-	anchor = anchor + direction
+	anchor = math.floor(anchor + direction)
 	vim.b[key] = anchor
 	return anchor
 end
@@ -106,7 +106,7 @@ end
 ---@param row integer
 ---@param col integer
 ---@param direction integer -1 previous, 1 next
----@return integer[]|nil {0-indexed row, 0-indexed byte col}
+---@return [integer, integer]|nil {0-indexed row, 0-indexed byte col}
 local function find_match(pattern, row, col, direction)
 	if row < 0 or row >= vim.api.nvim_buf_line_count(0) then
 		return nil
@@ -118,7 +118,7 @@ local function find_match(pattern, row, col, direction)
 	if pos[1] == 0 then
 		return nil
 	end
-	return { pos[1] - 1, pos[2] - 1 }
+	return { math.floor(pos[1] - 1), math.floor(pos[2] - 1) }
 end
 
 ---Add or remove a cursor at the next/previous match of the word under cursor.
@@ -138,6 +138,8 @@ local function match_cursor(direction, remove)
 	local row, col = vim.b[prefix .. "_row"], vim.b[prefix .. "_col"]
 	if type(row) ~= "number" or type(col) ~= "number" then
 		row, col = cursor_row(), cursor_col()
+	else
+		row, col = math.floor(row), math.floor(col)
 	end
 	local found = find_match(pattern, row, col, direction)
 	if not found then
