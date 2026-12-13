@@ -204,20 +204,41 @@ local function run_git_status(git_root)
 
 	if result.code == 0 and result.stdout and result.stdout ~= "" then
 		local fields = vim.split(result.stdout, "\0", { plain = true })
+		-- `--ignored` can list tens of thousands of files (e.g. `.next/`), so
+		-- this loop is hot: slice fields and concat paths instead of pattern
+		-- matching and `vim.fs.joinpath`, and yield so a huge listing never
+		-- blocks the UI in one stretch. `git_root` is already normalized.
+		local is_win = vim.uv.os_uname().sysname == "Windows_NT"
+		local prefix = git_root .. "/"
 		local i = 1
 		while i <= #fields do
-			local status_code, filepath = fields[i]:match("^(..) (.+)$")
-			if status_code then
+			local field = fields[i]
+			if #field > 3 then
+				local status_code = field:sub(1, 2)
+				local filepath = field:sub(4)
 				local is_dir = filepath:sub(-1) == "/"
-				filepath = normalize_path(filepath)
-				local path = normalize_path(vim.fs.joinpath(git_root, filepath))
+				if is_dir then
+					filepath = filepath:sub(1, -2)
+				end
+				local path = prefix .. filepath
+				if is_win then
+					path = normalize_path(path)
+				end
 				status[path] = status_code
 				if is_dir then
 					dirs[path] = true
 				end
-				if status_code:find("[RC]") then
+				if
+					status_code:sub(1, 1) == "R"
+					or status_code:sub(1, 1) == "C"
+					or status_code:sub(2, 2) == "R"
+					or status_code:sub(2, 2) == "C"
+				then
 					i = i + 1 -- Skip the source path of a rename/copy
 				end
+			end
+			if i % 4096 == 0 then
+				vim.async.sleep(0)
 			end
 			i = i + 1
 		end
