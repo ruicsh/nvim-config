@@ -86,8 +86,10 @@ local line_commit = function()
 end
 
 local open_commit = function()
-	local commit = line_commit()
-	require("snacks").gitbrowse(commit and { what = "commit", commit = commit } or { what = "file" })
+	vim.async.run(function()
+		local commit = line_commit()
+		require("snacks").gitbrowse(commit and { what = "commit", commit = commit } or { what = "file" })
+	end)
 end
 
 return {

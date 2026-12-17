@@ -54,6 +54,7 @@ end
 
 return {
 	"lewis6991/gitsigns.nvim",
+	event = { "BufReadPre", "BufNewFile" },
 	opts = {
 		-- Keep gitsigns' glyphs on top of mini.diff's blank overlay signs.
 		sign_priority = 200,
@@ -114,20 +115,22 @@ return {
 			-- On a hunk selection, send the diff lines; on any other selection,
 			-- fall back to sidekick's usual visual send.
 			k("x", "<c-bslash>", function()
-				local first, last = selected_range()
-				local patch = is_hunk_selection(first, last) and T.git.hunk_patch(first)
-				if not patch then
-					T.ai.send("{this}")
-					return
-				end
+				vim.async.run(function()
+					local first, last = selected_range()
+					local patch = is_hunk_selection(first, last) and T.git.hunk_patch(first)
+					if not patch then
+						T.ai.send("{this}")
+						return
+					end
 
-				local ok_cli, cli = pcall(require, "sidekick.cli")
-				local ok_text, Text = pcall(require, "sidekick.text")
-				if not (ok_cli and ok_text) then
-					vim.notify("sidekick.nvim is not available", vim.log.levels.WARN)
-					return
-				end
-				cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = Text.to_text(T.git.patch_block(patch)) })
+					local ok_cli, cli = pcall(require, "sidekick.cli")
+					local ok_text, Text = pcall(require, "sidekick.text")
+					if not (ok_cli and ok_text) then
+						vim.notify("sidekick.nvim is not available", vim.log.levels.WARN)
+						return
+					end
+					cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = Text.to_text(T.git.patch_block(patch)) })
+				end)
 			end, "AI: Send hunk or selection")
 
 			-- Stage (also unstages when the cursor is on a staged hunk)
