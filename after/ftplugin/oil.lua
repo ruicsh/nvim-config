@@ -10,7 +10,6 @@ end
 local state = _G.ruicsh_oil_git
 	or {
 		status_cache = {}, -- git root -> { at, status, index }
-		pending = {}, -- git root -> { waiters = { callback, ... } }
 		roots = {}, -- directory -> repository root, or false
 		generation = {}, -- bufnr -> latest apply request
 		painted = {}, -- bufnr -> { status, tick }
