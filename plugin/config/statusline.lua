@@ -48,46 +48,46 @@ end
 
 -- Show the current mode
 -- https://github.com/MariaSolOs/dotfiles/blob/main/.config/nvim/lua/statusline.lua
-local function c_mode()
-	local mode_to_str = {
-		["n"] = "NORMAL",
-		["no"] = "O-PENDING",
-		["nov"] = "O-PENDING",
-		["noV"] = "O-PENDING",
-		["no\22"] = "O-PENDING",
-		["niI"] = "NORMAL",
-		["niR"] = "NORMAL",
-		["niV"] = "NORMAL",
-		["nt"] = "NORMAL",
-		["ntT"] = "NORMAL",
-		["v"] = "VISUAL",
-		["vs"] = "VISUAL",
-		["V"] = "V-LINE",
-		["Vs"] = "V-LINE",
-		["\22"] = "V-BLOCK",
-		["\22s"] = "V-BLOCK",
-		["s"] = "SELECT",
-		["S"] = "S-LINE",
-		["\19"] = "S-BLOCK",
-		["i"] = "INSERT",
-		["ic"] = "INSERT",
-		["ix"] = "INSERT",
-		["R"] = "REPLACE",
-		["Rc"] = "REPLACE",
-		["Rx"] = "REPLACE",
-		["Rv"] = "V-REPLACE",
-		["Rvc"] = "V-REPLACE",
-		["Rvx"] = "V-REPLACE",
-		["c"] = "COMMAND",
-		["r"] = "REPLACE",
-		["rm"] = "MORE",
-		["r?"] = "CONFIRM",
-		["!"] = "SHELL",
-		["t"] = "TERMINAL",
-	}
+local MODE_TO_STR = {
+	["n"] = "NORMAL",
+	["no"] = "O-PENDING",
+	["nov"] = "O-PENDING",
+	["noV"] = "O-PENDING",
+	["no\22"] = "O-PENDING",
+	["niI"] = "NORMAL",
+	["niR"] = "NORMAL",
+	["niV"] = "NORMAL",
+	["nt"] = "NORMAL",
+	["ntT"] = "NORMAL",
+	["v"] = "VISUAL",
+	["vs"] = "VISUAL",
+	["V"] = "V-LINE",
+	["Vs"] = "V-LINE",
+	["\22"] = "V-BLOCK",
+	["\22s"] = "V-BLOCK",
+	["s"] = "SELECT",
+	["S"] = "S-LINE",
+	["\19"] = "S-BLOCK",
+	["i"] = "INSERT",
+	["ic"] = "INSERT",
+	["ix"] = "INSERT",
+	["R"] = "REPLACE",
+	["Rc"] = "REPLACE",
+	["Rx"] = "REPLACE",
+	["Rv"] = "V-REPLACE",
+	["Rvc"] = "V-REPLACE",
+	["Rvx"] = "V-REPLACE",
+	["c"] = "COMMAND",
+	["r"] = "REPLACE",
+	["rm"] = "MORE",
+	["r?"] = "CONFIRM",
+	["!"] = "SHELL",
+	["t"] = "TERMINAL",
+}
 
+local function c_mode()
 	-- Get the respective string to display.
-	local mode = mode_to_str[vim.api.nvim_get_mode().mode] or "UNKNOWN"
+	local mode = MODE_TO_STR[vim.api.nvim_get_mode().mode] or "UNKNOWN"
 
 	-- Set the highlight group.
 	local hl = "Other"

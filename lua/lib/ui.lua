@@ -48,8 +48,11 @@ local function win_var(winnr, name)
 	return nil
 end
 
--- Width of a right-aligned floating side panel (any plugin, geometric detection)
-M.right_panel_width = function()
+-- Width of a right-aligned floating side panel (any plugin, geometric detection).
+-- Cached: the winbar calls this on every redraw, per window.
+local right_panel_width_cache = nil
+
+local function compute_right_panel_width()
 	local half = math.floor(vim.o.columns * 0.5)
 	local width = 0
 	for _, winnr in ipairs(vim.api.nvim_list_wins()) do
@@ -59,6 +62,20 @@ M.right_panel_width = function()
 		end
 	end
 	return width
+end
+
+vim.api.nvim_create_autocmd({ "WinNew", "WinClosed", "WinResized", "VimResized" }, {
+	group = vim.api.nvim_create_augroup("ruicsh/lib/ui/right-panel-width", { clear = true }),
+	callback = function()
+		right_panel_width_cache = nil
+	end,
+})
+
+M.right_panel_width = function()
+	if right_panel_width_cache == nil then
+		right_panel_width_cache = compute_right_panel_width()
+	end
+	return right_panel_width_cache
 end
 
 -- First non-floating (editing) window
