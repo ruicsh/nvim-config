@@ -76,6 +76,7 @@ end
 
 return {
 	"neovim/nvim-lspconfig",
+	event = { "BufReadPre", "BufNewFile" },
 	cond = not os.getenv("NVIM_GIT_DIFF"),
 	opts = function()
 		return {

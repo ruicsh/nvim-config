@@ -44,6 +44,7 @@ return {
 		-- AST code parser.
 		-- https://github.com/nvim-treesitter/nvim-treesitter
 		"nvim-treesitter/nvim-treesitter",
+		event = { "BufReadPre", "BufNewFile" },
 		config = function()
 			require("nvim-treesitter").install(LANGUAGES)
 
@@ -105,6 +106,7 @@ return {
 		-- Show code context.
 		-- https://github.com/nvim-treesitter/nvim-treesitter-context
 		"nvim-treesitter/nvim-treesitter-context",
+		event = "VeryLazy",
 		opts = {
 			max_lines = 3,
 			mode = "topline",

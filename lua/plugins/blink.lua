@@ -27,6 +27,7 @@ local DISABLED_BUFTYPES = {
 
 return {
 	"saghen/blink.cmp",
+	event = { "InsertEnter", "CmdlineEnter" },
 	opts = {
 		cmdline = {
 			keymap = {

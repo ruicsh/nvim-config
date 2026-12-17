@@ -34,6 +34,7 @@ return {
 		-- Install LSP servers and 3rd-party tools
 		-- https://github.com/mason-org/mason.nvim
 		"mason-org/mason.nvim",
+		cmd = "Mason",
 		cond = not os.getenv("NVIM_GIT_DIFF"),
 		init = function()
 			-- Do not crowd home directory with NPM cache folder
@@ -53,6 +54,7 @@ return {
 		-- Bridge between mason.nvim and lspconfig
 		-- https://github.com/mason-org/mason-lspconfig.nvim
 		"mason-org/mason-lspconfig.nvim",
+		event = { "BufReadPre", "BufNewFile" },
 		cond = not os.getenv("NVIM_GIT_DIFF"),
 		opts = function()
 			return {
@@ -72,6 +74,13 @@ return {
 		-- Install and upgrade 3rd-party tools managed by mason.nvim
 		-- https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
+		cmd = {
+			"MasonToolsInstall",
+			"MasonToolsInstallSync",
+			"MasonToolsUpdate",
+			"MasonToolsUpdateSync",
+			"MasonToolsClean",
+		},
 		cond = not os.getenv("NVIM_GIT_DIFF"),
 		opts = function()
 			local packages = vim.tbl_deep_extend("force", {}, PACKAGES)
