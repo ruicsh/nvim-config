@@ -106,7 +106,9 @@ local function c_mode()
 	-- Special modes for certain filetypes
 	local bt = vim.bo.buftype
 	local ft = vim.bo.filetype
-	if bt == "help" then
+	if T.ai.in_codediff_tabpage() then
+		mode = "CODEDIFF"
+	elseif bt == "help" then
 		mode = "HELP"
 	elseif bt == "quickfix" then
 		mode = "QF"
