@@ -72,7 +72,9 @@ return {
 
 		-- codediff forces 'wrap' off in its panes on every window event and
 		-- render, so re-apply soft-wrap after those handlers have run: schedule,
-		-- then act once codediff has flagged the window.
+		-- then act once codediff has flagged the window. A user toggle via
+		-- <leader>w (lib/ui toggle_wrap) records `codediff_wrap_off`; respect
+		-- it instead of snapping wrap back on.
 		local function sync_wrap(win)
 			vim.schedule(function()
 				if not vim.api.nvim_win_is_valid(win) then
@@ -84,10 +86,11 @@ return {
 					if saved == nil then
 						vim.w[win].codediff_wrap_saved = vim.wo[win].wrap
 					end
-					vim.wo[win].wrap = true
+					vim.wo[win].wrap = not vim.w[win].codediff_wrap_off
 				elseif saved ~= nil then
 					vim.wo[win].wrap = saved
 					vim.w[win].codediff_wrap_saved = nil
+					vim.w[win].codediff_wrap_off = nil
 				end
 			end)
 		end
