@@ -74,16 +74,22 @@ return {
 					end,
 				},
 				win = {
-					layout = "float",
+					-- Default docked split: a real split shrinks the editor
+					-- window, so line ends stay visible instead of hiding under
+					-- the panel (no wrap/spacer workaround needed). Inside
+					-- codediff tabs this becomes a float instead — see
+					-- lib/ai.lua `prepare_sidekick_layout`.
+					layout = "right",
 					float = T.ui.side_panel_win_config(),
+					split = { width = 0.5 },
 					keys = {
 						buffers = { "<c-b>", "buffers", mode = "nt", desc = "open buffer picker" },
 						files = { "<c-f>", "files", mode = "nt", desc = "open file picker" },
 						hide_n = false,
 						hide_ctrl_q = false,
-						hide_ctrl_dot = { "<c-bslash>", "hide", mode = "nt", desc = "hide the terminal window" },
-						hide_ctrl_z = { "<c-w><bslash>", "blur", mode = "nt", desc = "Focus Editor" },
-						hide_ctrl_z_alt = { "<c-w><c-bslash>", "blur", mode = "nt", desc = "Focus Editor" },
+						hide_ctrl_dot = { "<c-w><c-bslash>", "hide", mode = "nt", desc = "hide the terminal window" },
+						hide_ctrl_z = { "<c-bslash>", "blur", mode = "nt", desc = "Focus Editor" },
+						hide_ctrl_z_alt = false,
 						prompt = false,
 						stopinsert = false,
 						nav_left = false,
@@ -114,8 +120,6 @@ return {
 		end
 	end,
 	keys = function()
-		local tool = T.env.get("AI_CODING_AGENT_TOOL")
-
 		local a = {
 			send = function(msg)
 				return function()
@@ -126,7 +130,7 @@ return {
 				T.ai.send("{diagnostics}")
 			end,
 			show = function()
-				require("sidekick.cli").show({ name = tool })
+				T.ai.show()
 			end,
 		}
 

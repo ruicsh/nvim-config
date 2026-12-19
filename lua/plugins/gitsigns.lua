@@ -116,6 +116,7 @@ local function install_keymaps(bufnr)
 				vim.notify("sidekick.nvim is not available", vim.log.levels.WARN)
 				return
 			end
+			T.ai.prepare_sidekick_layout()
 			cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = Text.to_text(T.git.patch_block(patch)) })
 		end)
 	end, "AI: Send hunk or selection")

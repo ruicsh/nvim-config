@@ -442,6 +442,7 @@ return {
 
 					local text = Text.to_text(table.concat(lines, "\n\n"))
 					vim.schedule(function()
+						T.ai.prepare_sidekick_layout()
 						cli.send({ name = T.env.get("AI_CODING_AGENT_TOOL"), text = text })
 					end)
 				end,
