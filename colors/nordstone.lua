@@ -392,6 +392,12 @@ loadColorSet({
 	BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
 })
 
+-- debrief.nvim
+loadColorSet({
+	DebriefCurrent = { bg = c.nord0 },
+	DebriefLine = { bg = c.nord0 },
+})
+
 -- flash.nvim
 loadColorSet({
 	FlashLabel = { fg = c.nord0, bg = c.nord13 },
