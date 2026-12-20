@@ -42,7 +42,7 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ## Plugins
 
-<sub>56 plugins</sub>
+<sub>57 plugins</sub>
 
 ### Code
 
@@ -60,9 +60,10 @@ On first launch, [lazy.nvim](https://lazy.folke.io) will bootstrap itself and in
 
 ### AI
 
-- [copilot.lua](https://github.com/zbirenbaum/copilot.lua) - Suggestions (copilot)
+- [debrief](https://github.com/ruicsh/debrief.nvim) - Agent tour of a coding round
+- [copilot](https://github.com/zbirenbaum/copilot.lua) - Suggestions (copilot)
 - [revoir](https://github.com/ruicsh/revoir.nvim) - Send inline review comments to agent
-- [sidekick.lua](https://github.com/folke/sidekick.nvim) - Agentic
+- [sidekick](https://github.com/folke/sidekick.nvim) - Code agents
 
 ### Editor
 
@@ -368,6 +369,13 @@ Builtin Nvim 0.13 multicursor (`:h multicursor`).
 - `<c-bslash>` send the picker selection to the agent (any picker)
 - `<c-b>` buffer picker (agent terminal)
 - `<c-f>` file picker (agent terminal)
+
+### AI tour
+
+- `<localleader>t` toggle agent tour
+- `<localleader>T` ask agent for a tour
+- `]t` next tour step
+- `[t` previous tour step
 
 ### Logging
 
