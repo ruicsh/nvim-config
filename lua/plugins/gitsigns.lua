@@ -106,7 +106,7 @@ local function install_keymaps(bufnr)
 			local first, last = selected_range()
 			local patch = is_hunk_selection(first, last) and T.git.hunk_patch(first)
 			if not patch then
-				T.ai.send("{this}")
+				T.ai.send("{this} ")
 				return
 			end
 
