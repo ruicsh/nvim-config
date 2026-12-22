@@ -10,6 +10,8 @@ return {
 		{ "<localleader>T", "<cmd>Debrief request<cr>", desc = "Ask agent for a tour" },
 		{ "]t", "<cmd>Debrief next<cr>", desc = "Next tour step" },
 		{ "[t", "<cmd>Debrief prev<cr>", desc = "Previous tour step" },
+		{ "]f", "<cmd>Debrief also-next<cr>", desc = "Next also location" },
+		{ "[f", "<cmd>Debrief also-prev<cr>", desc = "Previous also location" },
 	},
 	opts = {
 		agent = {
