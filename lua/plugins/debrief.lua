@@ -14,8 +14,10 @@ return {
 		{ "[f", "<cmd>Debrief also-prev<cr>", desc = "Previous also location" },
 	},
 	opts = {
+		silent = true,
 		agent = {
 			tool = T.env.get("AI_CODING_AGENT_TOOL"),
+			model = T.env.get("DEBRIEF_AGENT_MODEL"),
 		},
 	},
 }
